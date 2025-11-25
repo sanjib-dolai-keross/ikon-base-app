@@ -1,0 +1,115 @@
+// "use server";
+// import { redirect } from "next/navigation";
+// import { resetRefreshToken } from "@/ikon/utils/api/loginService";
+// import {
+//   getAccessToken,
+//   getAccessTokenExpiresIn,
+//   getRefreshTokenExpiresIn,
+//   getTokenRefreshedAt,
+//   signOut,
+// } from "@/ikon/utils/actions/auth";
+// import { LOGIN_PAGE_PATH } from "@/ikon/utils/config/urls";
+
+// export const getValidAccessToken = async () => {
+//   //await fetchSession();
+//   console.log("--------getValidAccessToken--------------");
+//   const accessExpired = await isAccessTokenExpired();
+
+//   if (accessExpired) {
+//     const refreshExpired = await isRefreshTokenExpired();
+
+//     if (refreshExpired) {
+//       // redirect to login
+//       console.log("access and refresh tokens expired");
+//       await signOut();
+
+//       redirect(LOGIN_PAGE_PATH);
+//     } else {
+//       //update refresh token
+
+//       const res = await resetRefreshToken();
+
+//       if (res.status == "success") {
+//         return res.text.accessToken;
+//       }
+//     }
+//   } else {
+//     return await getAccessToken();
+//   }
+// };
+
+// export const isAccessTokenExpired = async () => {
+//   const tokenRefreshedAt = await getTokenRefreshedAt();
+
+//   const accessTokenExpiresIn =
+//     parseInt(await getAccessTokenExpiresIn(), 10) * 1000;
+
+//   const elapsedTime = Date.now() - parseInt(tokenRefreshedAt, 10);
+
+//   return elapsedTime >= accessTokenExpiresIn;
+// };
+
+// // is refresh token expired
+
+// export const isRefreshTokenExpired = async () => {
+//   const tokenRefreshedAt = await getTokenRefreshedAt();
+//   const refreshTokenExpiresIn =
+//     parseInt(await getRefreshTokenExpiresIn(), 10) * 100;
+//   const elapsedTime = Date.now() - parseInt(tokenRefreshedAt, 10);
+
+//   return elapsedTime >= refreshTokenExpiresIn;
+// };
+// async function fetchSession() {
+//   console.log("NEXT_BASE_PATH############## -- ", process.env.NEXT_BASE_PATH);
+//   const response = await fetch(
+//     `${process.env.NEXT_BASE_PATH}/api/update-token`
+//   );
+//   const data = await response.json();
+// }
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { LOGIN_PAGE_PATH } from "@/ikon/utils/config/urls";
+import { resetRefreshToken } from "@/ikon/utils/api/loginService";
+
+export async function getValidAccessToken() {
+  const cookieStore = cookies();
+
+  const accessToken = (await cookieStore).get("ikoncloud_next_accessToken")?.value;
+  const refreshedAt = Number((await cookieStore).get("ikoncloud_next_tokenRefreshedAt")?.value || 0);
+  const accessExpiresIn = Number((await cookieStore).get("ikoncloud_next_accessTokenExpiresIn")?.value || 0) * 1000;
+
+  const accessStillValid = Date.now() - refreshedAt < accessExpiresIn;
+  if (accessStillValid && accessToken) {
+    return accessToken;
+  }
+
+  // Access expired → Attempt refresh
+  const refreshToken = (await cookieStore).get("ikoncloud_next_refreshToken")?.value;
+  const refreshExpiresIn = Number((await cookieStore).get("ikoncloud_next_refreshTokenExpiresIn")?.value || 0) * 1000;
+  const refreshStillValid = Date.now() - refreshedAt < refreshExpiresIn;
+
+  if (!refreshStillValid || !refreshToken) {
+    // Refresh token also expired → logout
+    (await
+      // Refresh token also expired → logout
+      cookieStore).delete("ikoncloud_next_accessToken");
+    (await cookieStore).delete("ikoncloud_next_refreshToken");
+    redirect(LOGIN_PAGE_PATH);
+  }
+
+  const res = await resetRefreshToken();
+
+  if (res.status !== "success") {
+    redirect(LOGIN_PAGE_PATH);
+  }
+
+  // Save new access token & timestamp
+  (await
+    // Save new access token & timestamp
+    cookieStore).set("ikoncloud_next_accessToken", res.text.accessToken, { httpOnly: true, path: "/" });
+  (await cookieStore).set("ikoncloud_next_tokenRefreshedAt", Date.now().toString(), { httpOnly: true, path: "/" });
+
+  return res.text.accessToken;
+}

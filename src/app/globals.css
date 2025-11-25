@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "ikoncomponents/dist/styles.css";
+
+@layer base {
+  body {
+    .element-with-hidden-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* For Internet Explorer and Edge */
+    .element-with-hidden-scrollbar {
+      -ms-overflow-style: none;
+    }
+
+    /* For Firefox */
+    .element-with-hidden-scrollbar {
+      scrollbar-width: none;
+    }
+  }
+}
