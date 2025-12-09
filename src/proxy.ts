@@ -7,14 +7,18 @@ const loginUrl =
 console.log("Middleware login URL:", loginUrl);
 
 // 1. Specify public routes
-const publicRoutes = ["/login.html"];
+const publicRoutes = [
+  "/login.html",
+  "/actuator/health",
+  "/api/actuator-health",
+];
 
 export default async function middleware(req: NextRequest) {
   const nextResponse = NextResponse.next();
 
   const path = req.nextUrl.pathname;
   // console.log("Middleware checking path:......................", path);
-  const isPublicRoute = publicRoutes.includes(path);
+const isPublicRoute = publicRoutes.some(route => path.startsWith(route));
 
   // 2. Check authentication status via cookies
   const accessToken = await getValidAccessToken({

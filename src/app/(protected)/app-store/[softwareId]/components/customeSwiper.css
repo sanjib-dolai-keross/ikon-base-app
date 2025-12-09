@@ -1,0 +1,17 @@
+@reference "tailwindcss";
+
+.swiper-button-next {
+  @apply text-blue-600;
+}
+
+.swiper-button-prev {
+  @apply text-blue-600;
+}
+
+.swiper-pagination-bullet {
+  @apply bg-gray-400;
+}
+
+.swiper-pagination-bullet-active {
+  @apply bg-blue-600;
+}

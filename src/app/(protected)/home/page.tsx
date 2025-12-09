@@ -45,8 +45,8 @@ export default function Home() {
 
 
     return (
-        <div className='w-full h-full'>
-            <div className="mt-[20vh] flex gap-4 justify-center">
+  <div className="relative p-0 m-0 w-full h-full bg-gradient-to-b from-[#3a1c5e] via-[#3c4d73] to-[#3f4873] overflow-hidden">
+        <div className="mt-[20vh] flex gap-4 justify-center">
                 {softwares.map((item) => {
                     const hasIcon = item.icon && item.icon.trim() !== "";
 
@@ -68,7 +68,7 @@ export default function Home() {
                     );
                 })}
             </div>
-            <div
+            {/* <div
                 className="absolute flex gap-2 items-center justify-center p-4 px-8 rounded-full z-10 backdrop-blur-md"
                 style={{
                     backgroundColor: "rgba(255, 255, 255, 0.15)",
@@ -87,7 +87,8 @@ export default function Home() {
                     height={40}
                     className="rounded-full"
                 />
-            </div>
+            </div> */}
+    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[500px] h-[250px] bg-[#3A3568] opacity-80 rounded-t-full pointer-events-none"></div>
 
         </div >
     );

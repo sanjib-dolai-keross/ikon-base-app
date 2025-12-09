@@ -20,9 +20,9 @@ export const createSoftware = async (softwareData?: any) => {
   if (softwareData) {
     reqBody = softwareData;
   }
-
+console.log("reqBody--", reqBody);
   let url = `${software_service_url}`;
-
+ console.log(" create software url-------", url);
   try {
     const response = await apiRequest({
       url: url,
@@ -30,6 +30,7 @@ export const createSoftware = async (softwareData?: any) => {
       body: reqBody,
       isAutorizationRequired: true,
     });
+    console.log("create software response", response);
     if (response?.status == "failure") {
       throw new Error(response.message);
     }
@@ -157,20 +158,24 @@ export const editSoftwareAccessibility = async (
 
 export const activateSoftware = async (softwareId: string) => {
   console.log("inside activate user");
-  let url = `${software_service_url}/activate/${softwareId}`;
-
+  let url = `${software_service_url}/${softwareId}/activate`;
+console.log(" activate url", url);
   try {
     const response = await apiRequest({
       method: "PUT",
       url: url,
+      isAutorizationRequired: true, 
+
     });
+    console.log("activate response....", response);
     if (response?.status == "failure") {
       throw new Error(response.message);
     }
     return { status: "success", text: response };
   } catch (error) {
+      console.error("Activate Software Error:", error); 
     return {
-      status: "faliure",
+      status: "failure",
       text:
         error instanceof Error ? error.message : "An unknown error occurred",
     };
@@ -190,6 +195,7 @@ export const deactivateSoftware = async (softwareId: string) => {
     if (response?.status == "failure") {
       throw new Error(response.message);
     }
+    console.log("deactivate response", response);
     return { status: "success", text: response };
   } catch (error) {
     return {

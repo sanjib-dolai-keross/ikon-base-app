@@ -81,7 +81,7 @@ export default function AccountActivity() {
                 }
             } else {
                 console.log("Error in fetching");
-                setTableData(demoData);
+                setTableData([]);
             }
         }
         else {
@@ -100,7 +100,7 @@ export default function AccountActivity() {
                 }
             } else {
                 console.log("Error in fetching");
-                setTableData(demoBillingData);
+                setTableData([]);
             }
         }
 

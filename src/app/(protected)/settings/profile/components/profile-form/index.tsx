@@ -1,26 +1,32 @@
 "use client";
-import { IconTextButton } from "ikoncomponents";
-import { FormInput } from "ikoncomponents";
-import { FormTextarea } from "ikoncomponents";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Save, Upload } from "lucide-react";
+
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Form } from "ikoncomponents";
-import { ProfileFormSchema } from "./schema";
-import { FormDateInput } from "ikoncomponents";
-import { Avatar, AvatarFallback, AvatarImage } from "ikoncomponents";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Save, Upload } from "lucide-react";
+import { toast } from "sonner";
+
 import {
-  AspectRatioWiseImagesProps,
+  IconTextButton,
+  Form,
+  FormInput,
+  FormTextarea,
+  FormDateInput,
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  PasswordStrengthMeter,
   ImageCropperProvider,
-  OriginalImageProps,
-  useImageCropper,
 } from "ikoncomponents";
 
+import {
+  AspectRatioWiseImagesProps,
+  OriginalImageProps,
+} from "ikoncomponents";
+
+import { ProfileFormSchema } from "./schema";
 import { ProfileDataProps } from "../type";
-import { toast } from "sonner";
-import { PasswordStrengthMeter } from "ikoncomponents";
 import { editUserProfile } from "@/ikon/utils/api/userService";
 import { URL_PREFIX } from "@/ikon/utils/config/const";
 import {
@@ -30,79 +36,69 @@ import {
 } from "@/ikon/utils/api/file-upload";
 
 function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
-  useForm;
   const form = useForm<z.infer<typeof ProfileFormSchema>>({
     resolver: zodResolver(ProfileFormSchema),
     defaultValues: {
-      USER_NAME: profileData.USER_NAME,
-      USER_EMAIL: profileData.USER_EMAIL,
-      USER_LOGIN: profileData.USER_LOGIN,
-      USER_PHONE: profileData.USER_PHONE,
-      USER_PASSWORD: "",
+      USER_NAME: profileData.userName || "",
+      USER_EMAIL: profileData.userEmail || "",
+      USER_LOGIN: profileData.userLogin || "",
+      USER_PHONE: profileData.userPhone || "",
+      USER_PASSWORD: "" || "",
       confirmPassword: "",
       about_me: profileData?.userDescription,
-      designation: profileData?.designation,
+      designation: profileData?.userDesignation,
       dob: profileData?.dateOfBirth && new Date(profileData.dateOfBirth),
     },
   });
 
   const [isHovering, setIsHovering] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [imageUrl, setimageUrl] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
   const [aspectRatioWiseImages, setAspectRatioWiseImages] =
     useState<AspectRatioWiseImagesProps>();
   const [originalImage, setOriginalImage] = useState<OriginalImageProps>();
 
-  function onCropperChange(
-    originalImage: OriginalImageProps,
-    aspectRatioWiseImages: AspectRatioWiseImagesProps
-  ) {
-    setOriginalImage(originalImage);
-    setAspectRatioWiseImages(aspectRatioWiseImages);
-  }
-
   const [uploadedImages, setUploadedImages] = useState(
-    profileData.imageDetails
+    profileData.imageDetails ?? []
   );
 
+  function onCropperChange(
+    original: OriginalImageProps,
+    aspectImages: AspectRatioWiseImagesProps
+  ) {
+    setOriginalImage(original);
+    setAspectRatioWiseImages(aspectImages);
+  }
+
   useEffect(() => {
-    const getInnitialData = async () => {
+    const getInitialData = async () => {
       if (profileData.userProfileImage) {
-        let res = await getFileResourcePlatform(profileData.userProfileImage);
-        console.log(res);
-        if (res.status == "success") {
+        const res = await getFileResourcePlatform(profileData.userProfileImage);
+        if (res.status === "success") {
           const imgObj = URL.createObjectURL(res.text);
-          setimageUrl(imgObj);
+          setImageUrl(imgObj);
         }
       } else {
-        setimageUrl(`${URL_PREFIX}/assets/images/default-profile-pic.svg`);
+        setImageUrl(`${URL_PREFIX}/assets/images/default-profile-pic.svg`);
       }
-
-      // setimageUrl(profileData.userProfileImage);
     };
-    getInnitialData();
+    getInitialData();
   }, [profileData]);
 
   async function saveProfile(data: z.infer<typeof ProfileFormSchema>) {
     try {
-      // const resource = await saveFileResourcePlatform(originalImage?.image);
-      // console.log(resource);
-      // let thumbnail = null;
-      // if (resource?.status == "success") {
-      //   thumbnail = resource.text.files[0].resourceId;
-      // }
-      let thumbnail = null;
-      if (aspectRatioWiseImages?.icon) {
-        let convertedImg = await base64FileUpload(
-          aspectRatioWiseImages?.icon,
-          originalImage?.name + "_I.webp",
+      let thumbnail: string | null = null;
+
+      if (aspectRatioWiseImages?.icon && originalImage?.name) {
+        const convertedImg = await base64FileUpload(
+          aspectRatioWiseImages.icon,
+          originalImage.name + "_I.webp",
           "image/webp"
         );
-        console.log(convertedImg);
+
         const resource = await saveFileResourcePlatform(convertedImg);
-        console.log(resource);
-        if (resource?.status == "success") {
+        if (resource?.status === "success") {
           thumbnail = resource.text.files[0].resourceId;
         }
       }
@@ -113,26 +109,22 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
         password: data.confirmPassword || "",
         userPhone: data.USER_PHONE,
         userEmail: data.USER_EMAIL,
-        // userThumbnail: thumbnail,
-        // userProfileImage: aspectRatioWiseImages?.icon || "",
         userProfileImage: thumbnail,
-
         userDescription: data.about_me,
         dateOfBirth: data.dob,
         userDesignation: data.designation,
       });
 
-      if (message?.status == "success") {
+      if (message?.status === "success") {
         toast.success("User edited for '" + data.USER_NAME + "'");
       } else {
         toast.error(
           "There was an error in updating data for " + profileData?.USER_NAME
         );
       }
-
-      toast.success("Profile updated successfully");
     } catch (error) {
       console.error(error);
+      toast.error("Something went wrong while updating profile");
     }
   }
 
@@ -141,7 +133,7 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(saveProfile)}>
           <div className="grid grid-cols-[auto_1fr] gap-6 mb-6">
-            <div className="">
+            <div>
               <ImageCropperProvider
                 uploadedImages={uploadedImages}
                 onCropperChange={onCropperChange}
@@ -154,9 +146,8 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
                   onMouseLeave={() => setIsHovering(false)}
                   onClick={() => setDialogOpen(true)}
                 >
-                  <Avatar className="w-32! h-32!">
+                  <Avatar className="w-40 h-40">
                     <AvatarImage
-                      // src={aspectRatioWiseImages?.icon || userThumbnail}
                       src={aspectRatioWiseImages?.icon || imageUrl}
                     />
                     <AvatarFallback>
@@ -171,6 +162,7 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
                 </div>
               </ImageCropperProvider>
             </div>
+
             <div>
               <FormTextarea
                 formControl={form.control}
@@ -181,6 +173,7 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
               />
             </div>
           </div>
+
           <div className="grid grid-cols-3 md:grid-cols-3 sm:grid-cols-2 gap-6 items-start">
             <FormInput
               formControl={form.control}
@@ -238,6 +231,7 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
               placeholder={"Enter Confirm Password"}
             />
           </div>
+
           <IconTextButton className="mt-10">
             <Save />
             Save

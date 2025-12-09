@@ -29,7 +29,7 @@ export const IKON_CHAT_URL = base + port + "/api";
 export const IKON_CHAT_WS_URL =
   wsProtocol + "//" + process.env.IKON_DOMAIN + port + "/api";
 export const LOGIN_PAGE_PATH =
-  process.env.LOGIN_PAGE_PATH || base + port + "/ikon-portal/login.html";
+  process.env.LOGIN_PAGE_PATH || base + port + `${process.env.URL_PREFIX}/login.html`;
 
 // export const IKON_CHAT_URL = "https://localhost:8081"
 // export const IKON_CHAT_WS_URL = "wss://localhost:8081/api"

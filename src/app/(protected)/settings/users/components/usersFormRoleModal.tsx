@@ -11,10 +11,22 @@ import { editUser, saveUser } from "@/ikon/utils/api/userService";
 import { revalidateData } from "@/ikon/utils/actions/common/revalidate";
 import { getUserDetailsMap } from "./getUserDetailsMap";
 import { getActiveAccountId } from "@/ikon/utils/actions/account";
-import { Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Form, FormInput, Label, LoadingSpinner, MultiCombobox, PasswordStrengthMeter, TextButton } from "ikoncomponents";
-import { Tabs, TabsContent, TabsList } from "ikoncomponents/dist/shadcn/tabs";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Form,
+  FormInput,
+  Label,
+  LoadingSpinner,
+  MultiCombobox,
+  PasswordStrengthMeter,
+  TextButton,
+} from "ikoncomponents";
 import { Eye, EyeOff, KeyRound } from "lucide-react";
-
 
 const platformRoleList = [
   {
@@ -46,6 +58,7 @@ const platformRoleList = [
     active: true,
   },
 ];
+
 export default function UsersFormRoleModal({
   open,
   setOpen,
@@ -76,40 +89,8 @@ export default function UsersFormRoleModal({
       confirmPassword: "",
     },
   });
-  const { watch, getValues } = form;
-  useEffect(() => {
-    // const getGroupMembership = async () => {
-    //   setMembershipLoading(true);
-    //   try {
-    //     const userId = editUserDetails?.userId;
-    //     if (userId) {
-    //       const allRoleMembershipForUser = await RoleMembershipInfo({ userId });
-    //       allRoleMembershipForUser.map((e: Record<string, string>) => {
-    //         setSelectedRoleForUser((prev) => {
-    //           const roleId = e?.ROLE_ID;
-    //           const softwareId = e?.SOFTWARE_ID;
-    //           const userSelection = prev[userId] || {};
-    //           return {
-    //             ...prev,
-    //             [userId]: {
-    //               ...userSelection,
-    //               [softwareId]: [roleId],
-    //             },
-    //           };
-    //         });
-    //       });
-    //     }
-    //   } catch (error) {
-    //     console.error("Error in fetching data from getUserGroupMembershipV2");
-    //     console.log(error);
-    //   } finally {
-    //     setMembershipLoading(false);
-    //   }
-    // };
-    // if (Object.keys(editUserDetails).length !== 0) {
-    //   getGroupMembership();
-    // }
-  }, []);
+
+  const { getValues } = form;
 
   useEffect(() => {
     form.reset({
@@ -118,12 +99,14 @@ export default function UsersFormRoleModal({
       USER_LOGIN: editUserDetails?.userLogin || getValues("USER_LOGIN") || "",
       USER_PHONE: editUserDetails?.userPhone || getValues("USER_PHONE") || "",
       USER_DESIGNATION:
-        editUserDetails?.userDesignation || getValues("USER_DESIGNATION") || "",
+        editUserDetails?.userDesignation ||
+        getValues("USER_DESIGNATION") ||
+        "",
       USER_PASSWORD: randomPassword || "",
       confirmPassword: randomPassword || "",
     });
     setCurrentUserId(editUserDetails?.userId || "");
-  }, [editUserDetails, randomPassword]);
+  }, [editUserDetails, randomPassword, form, getValues]);
 
   function setRandomPasswordForUser() {
     const length = 20;
@@ -141,13 +124,14 @@ export default function UsersFormRoleModal({
       charset.charAt(Math.floor(Math.random() * charset.length)) +
       retVal
         .split("")
-        .sort(function () {
-          return 0.5 - Math.random();
-        })
+        .sort(() => 0.5 - Math.random())
         .join("");
     setRandomPassword(retVal);
   }
-  const handlePlatformRolesChange = (value) => { };
+
+  const handlePlatformRolesChange = (value: string[]) => {
+    setPlatformRoles(value);
+  };
 
   async function saveUserInfo(data: z.infer<typeof UserDetailsForm>) {
     try {
@@ -159,7 +143,6 @@ export default function UsersFormRoleModal({
           password: data.confirmPassword || "",
           userPhone: data.USER_PHONE,
           userEmail: data.USER_EMAIL,
-          // userThumbnail: [],
           platformRoles: platformRoles,
           userProfileImage: editUserDetails?.userProfileImage,
           dateOfBirth: editUserDetails?.dateOfBirth,
@@ -183,9 +166,9 @@ export default function UsersFormRoleModal({
         } else {
           toast.error(
             "There was an error in updating data for " +
-            editUserDetails?.userName +
-            ". " +
-            message?.text
+              editUserDetails?.userName +
+              ". " +
+              message?.text
           );
         }
       } else {
@@ -202,7 +185,6 @@ export default function UsersFormRoleModal({
           accountId: accountId,
           platformRoles: platformRoles,
           userDesignation: data?.USER_DESIGNATION,
-          // userDescription: data?.userDescription,
         });
         if (message?.status == "success") {
           toast.success("User created for " + data.USER_NAME);
@@ -219,35 +201,38 @@ export default function UsersFormRoleModal({
         } else {
           toast.error(
             "There was an error in creating user for " +
-            data.USER_NAME +
-            ". " +
-            message?.text
+              data.USER_NAME +
+              ". " +
+              message?.text
           );
         }
       }
-    } catch (error) { }
+    } catch (error) {
+      console.error(error);
+    }
   }
-  return (
-    <>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          className="max-w-[90%] max-h-[90%]"
-          onInteractOutside={(event) => {
-            event.preventDefault();
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>User Details</DialogTitle>
-          </DialogHeader>
 
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent
+        className="max-w-[90vw] max-h-[90vh] flex flex-col"
+        onInteractOutside={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>User Details</DialogTitle>
+        </DialogHeader>
+
+        {/* Scrollable content area */}
+        <div className="flex-1 overflow-y-auto pr-1">
           {membershipLoading ? (
-            <div className="md:h-[60vh] sm:h-[100vh] overflow-y-auto p-4">
+            <div className="flex h-full items-center justify-center p-4">
               <LoadingSpinner size={60} />
             </div>
           ) : (
-
             <Form {...form}>
-              <form>
+              <form className="space-y-4">
                 <div className="grid grid-cols-1 gap-3">
                   <FormInput
                     formControl={form.control}
@@ -280,9 +265,7 @@ export default function UsersFormRoleModal({
                     placeholder={"Enter User Phone"}
                   />
                   <div className="space-y-2 w-full">
-                    <Label className="block">
-                      Select Roles For User
-                    </Label>
+                    <Label className="block">Select Roles For User</Label>
 
                     <div className="w-full">
                       <MultiCombobox
@@ -291,9 +274,7 @@ export default function UsersFormRoleModal({
                           value: role.roleId,
                           label: role.roleName,
                         }))}
-                        onValueChange={(selectedIds: string[]) => {
-                          setPlatformRoles(selectedIds);
-                        }}
+                        onValueChange={handlePlatformRolesChange}
                       />
                     </div>
                   </div>
@@ -339,18 +320,19 @@ export default function UsersFormRoleModal({
                 </div>
               </form>
             </Form>
-
           )}
-          <DialogFooter>
-            <TextButton
-              className="mt-3"
-              onClick={form.handleSubmit(saveUserInfo)}
-            >
-              {currentUserId ? "Update" : "Save"}
-            </TextButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+        </div>
+
+        {/* Fixed footer with Save/Update button */}
+        <DialogFooter>
+          <TextButton
+            className="mt-3"
+            onClick={form.handleSubmit(saveUserInfo)}
+          >
+            {currentUserId ? "Update" : "Save"}
+          </TextButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

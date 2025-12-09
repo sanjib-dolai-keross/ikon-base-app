@@ -16,6 +16,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const submitForgotPasswordBtn = document.getElementById("submitForgotPasswordBtn");
   const userLoginForgotPassword = document.getElementById("userLoginForgotPassword")
 
+const api ="https://ikoncloud-dev.keross.com/ikon-api";
+const urlPrefix = "/ikon-portal/apps";
 
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get("sessionExpired") === "true") {
@@ -70,7 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
       };
 
       try {
-        const response = await fetch("/api/auth/signUp", {
+        const response = await fetch(`${urlPrefix}/api/auth/signUp`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -118,7 +120,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try {
       const res = await fetch(
-        `/api/auth/signUp?accountname=${encodeURIComponent(companyName)}`
+        `${urlPrefix}/api/auth/signUp?accountname=${encodeURIComponent(companyName)}`
       );
       if (requestId !== currentRequestId) return;
       const result = await res.json();
@@ -187,7 +189,7 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       // const response = await fetch("/web/portal/api/auth/login", {
 
-      const response = await fetch("/ikon-portal/api/auth/login", {
+      const response = await fetch(`${urlPrefix}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userName: username, password }),
@@ -207,7 +209,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (result.defaultApp) {
               window.location.href = result.defaultApp;
             } else {
-              window.location.href = "/home/";
+              window.location.href = "/ikon-portal/home/";
             }
           }, 1500);
         }
@@ -229,7 +231,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try{
 
-      const response = await fetch("/api/auth/mfa/otpvalidation", {
+      const response = await fetch(`${urlPrefix}/api/auth/mfa/otpvalidation`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ otp: otpValue }),
@@ -263,7 +265,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try {
 
-      const response = await fetch("/api/auth/mfa/otpRecreate", {
+      const response = await fetch(`${urlPrefix}/api/auth/mfa/otpRecreate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ otpMedium: otpMedium_ }),
@@ -293,7 +295,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try {
 
-      const response = await fetch("/api/auth/forgotPassword", {
+      const response = await fetch(`${urlPrefix}/api/auth/forgotPassword`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userlogin: userlogin_ , credentialType : credentialType_ }),

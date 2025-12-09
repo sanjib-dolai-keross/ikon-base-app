@@ -91,9 +91,25 @@ export const apiRequest = async ({
       }
     }
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
+  if (!response.ok) {
+  const errorText = await response.text();
+  let errorData;
+
+  try {
+    errorData = JSON.parse(errorText);
+  } catch {
+    errorData = errorText;
+  }
+
+  console.error("..BACKEND ERROR:", errorData);
+
+  return {
+    status: "failure",
+    message: errorData?.message || errorData || `HTTP ${response.status}`,
+    httpStatus: response.status,
+  };
+}
+
 
     const contentType = response.headers.get("Content-Type");
 
@@ -114,7 +130,7 @@ export const apiRequest = async ({
 
     return responseData;
   } catch (error: any) {
-    console.error("API Request Failed:", error?.message);
+    // console.error("API Request Failed:", error?.message);
     return {
       status: "failure",
       message: error?.message ?? "Unknown error occurred",

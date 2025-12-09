@@ -505,10 +505,10 @@ export const requestForFinalSubscription = async (softwareId: string) => {
     accountId: await getActiveAccountId(),
     userId: await getCurrentUserId(),
   };
-
+  console.log("reqBody--", reqBody);
   try {
     const url = `${software_request_service_url}/subscription/${softwareId}`;
-console.log("url--", url);
+    console.log("url--", url);
     const response = await apiRequest({
       url: url,
       method: "POST",
@@ -532,31 +532,29 @@ console.log("url--", url);
 export const unsubscribeSoftware = async (softwareId: string) => {
   console.log("inside unsubscribeSoftware");
 
-
   try {
     const url = `${software_subscription_service_url}/${softwareId}/unsubscribe`;
-
+    console.log(" unsubscribe url-------", url);
     const response = await apiRequest({
       url: url,
       method: "POST",
-  
+
       isAutorizationRequired: true,
     });
-
+    console.log("response from unsubscribeSoftware", response);
     if (response?.status == "failure") {
       throw new Error(response.message);
     }
 
     return { status: "success", text: response };
-
   } catch (error) {
     return {
       status: "faliure",
-      text: error instanceof Error ? error.message : "An unknown error occurred",
+      text:
+        error instanceof Error ? error.message : "An unknown error occurred",
     };
   }
 };
-
 
 export const getAllPendingRequestsForClientAdmin = async () => {
   console.log("inside getAllPendingRequestsForClientAdmin --");
