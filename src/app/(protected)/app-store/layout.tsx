@@ -11,7 +11,9 @@ export default function HomeLayout({ children }: { children: React.ReactNode }) 
             <RenderAppBreadcrumb
                 breadcrumb={{ level: 1, title: "App Store", href: "/app-store" }}
             />
+            <div className="p-3"> 
             {children}
+            </div>
         </>
     )
 }

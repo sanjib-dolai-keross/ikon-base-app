@@ -108,7 +108,8 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             <RenderAppBreadcrumb
                 breadcrumb={{ level: 1, title: "Settings", href: "/settings" }}
             />
+  <div className="p-3"> 
             {children}
-        </>
+            </div>        </>
     )
 }

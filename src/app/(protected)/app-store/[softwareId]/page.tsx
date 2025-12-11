@@ -8,7 +8,7 @@ import AppComponent from "@/app/(protected)/app-store/[softwareId]/components/ap
 import AppStoreBreadcrumb from "@/app/(protected)/app-store/[softwareId]/components/appStoreBreadcrumb";
 import AllAppData from "@/app/(protected)/app-store/(apps-type)/components/data/all-app-data";
 
-const appImagePath = "/assets/images/apps/";
+const appImagePath = `${process.env.NEXT_PUBLIC_URL_PREFIX}/assets/images/apps/`;
 
 const imageMap: Record<string, string> = {
   "Document Management": appImagePath + "document-management.webp",

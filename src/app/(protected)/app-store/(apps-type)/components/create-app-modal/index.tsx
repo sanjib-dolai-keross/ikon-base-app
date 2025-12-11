@@ -175,60 +175,68 @@ export default function CreateAppModal({
   return (
     <>
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="max-w-5xl">
-          <DialogHeader>
-            <DialogTitle>
-              {isCalledfromEdit ? "Edit App" : "Create App"}
-            </DialogTitle>
-          </DialogHeader>
+     <DialogContent className="max-w-4xl">
 
-          {isLoading ? (
-            <div className="h-[50vh] p-4">
-              <Loading />
+  <div className="p-6 space-y-6">
+
+    <DialogHeader>
+      <DialogTitle>{isCalledfromEdit ? "Edit App" : "Create App"}</DialogTitle>
+    </DialogHeader>
+
+    {isLoading ? (
+      <div className="h-[40vh] flex items-center justify-center">
+        <Loading />
+      </div>
+    ) : (
+      <div className="space-y-6 max-h-[60vh] overflow-y-auto pr-2">
+
+        <FormProvider {...form}>
+          <form className="space-y-6">
+
+            {/* Row 1 */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <FormInput name="appName" label="App Name *" control={form.control} />
+              <FormInput name="appVersion" label="App Version *" control={form.control} />
             </div>
-          ) : (
-            <Card>
-              <CardContent className="space-y-4 h-[50vh] overflow-y-auto p-4">
-                
-                <FormProvider {...form}>
-                  <form className="space-y-4">
 
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <FormInput name="appName" label="App Name *" control={form.control} />
-                      <FormInput name="appVersion" label="App Version *" control={form.control} />
-                    </div>
+            {/* Row 2 */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="flex flex-col gap-2">
+                <Label>Category</Label>
+                <Select
+                  value={form.watch("appCategory")}
+                  onValueChange={(v) => form.setValue("appCategory", v)}
+                >
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="engineering">Engineering</SelectItem>
+                    <SelectItem value="consulting">Consulting</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div>
-                        <Label>Category</Label>
-                        <Select
-                          value={form.watch("appCategory")}
-                          onValueChange={(v) => form.setValue("appCategory", v)}
-                        >
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="engineering">Engineering</SelectItem>
-                            <SelectItem value="consulting">Consulting</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+              <FormInput name="appLink" label="App Link" control={form.control} />
+            </div>
 
-                      <FormInput name="appLink" label="App Link" control={form.control} />
-                    </div>
+            {/* Description */}
+            <div className="flex flex-col gap-2">
+              <Label>Description</Label>
+              <Textarea {...form.register("appDescription")} className="min-h-[120px]" />
+            </div>
 
-                    <Textarea {...form.register("appDescription")} />
+          </form>
+        </FormProvider>
 
-                  </form>
-                </FormProvider>
-                
-              </CardContent>
-            </Card>
-          )}
+      </div>
+    )}
 
-          <DialogFooter>
-            <TextButton onClick={saveAppDetails}>Save</TextButton>
-          </DialogFooter>
-        </DialogContent>
+    <DialogFooter>
+      <TextButton onClick={saveAppDetails}>Save</TextButton>
+    </DialogFooter>
+
+  </div>
+</DialogContent>
+
       </Dialog>
 
       <AppLogoComponent

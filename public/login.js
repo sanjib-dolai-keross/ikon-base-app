@@ -16,7 +16,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const submitForgotPasswordBtn = document.getElementById("submitForgotPasswordBtn");
   const userLoginForgotPassword = document.getElementById("userLoginForgotPassword")
 
-const api ="https://ikoncloud-dev.keross.com/ikon-api";
+ const api ="https://holocron.keross.com/api";
+// const api = "https://ikoncloud-dev.keross.com/ikon-api";
 const urlPrefix = "/ikon-portal/apps";
 
   const urlParams = new URLSearchParams(window.location.search);
@@ -209,7 +210,7 @@ const urlPrefix = "/ikon-portal/apps";
             if (result.defaultApp) {
               window.location.href = result.defaultApp;
             } else {
-              window.location.href = "/ikon-portal/home/";
+              window.location.href = "/ikon-portal/apps/home/";
             }
           }, 1500);
         }
@@ -245,7 +246,7 @@ const urlPrefix = "/ikon-portal/apps";
           if (result.defaultApp) {
             window.location.href = result.defaultApp;
           } else {
-            window.location.href = "/home/";
+            window.location.href = "/ikon-portal/apps/home/";
           }
         }, 1500);
       }else{

@@ -9,7 +9,7 @@ import { RenderAppBreadcrumb } from "ikoncomponents";
 
 async function page() {
   const allApps = await AllAppData();
-  console.log("inside AllAppData");
+  //console.log("inside AllAppData");
 
   return (
     <>
@@ -23,6 +23,7 @@ async function page() {
       {/* <AppFilter filterType={['SOFTWARE_STATUS','SOFTWARE_ACCESSIBILITY']} softwareData={allApps}/> */}
       {/* <RenderAppData appsData={allApps} />
             <RenderFilterData filtersDataType={['SOFTWARE_STATUS','SOFTWARE_ACCESSIBILITY']} /> */}
+            
       <AppCards items={allApps} />
     </>
   );

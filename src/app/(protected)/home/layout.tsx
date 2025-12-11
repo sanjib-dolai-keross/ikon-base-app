@@ -8,10 +8,13 @@ export default function HomeLayout({ children }: { children: React.ReactNode }) 
     return (
         <>
             <RenderSidebarNav items={[]} />
+            
             <RenderAppBreadcrumb
                 breadcrumb={{ level: 1, title: "Last Visited Apps", href: "/home" }}
             />
+            
             {children}
+       
         </>
     )
 }

@@ -20,10 +20,7 @@ import {
   ImageCropperProvider,
 } from "ikoncomponents";
 
-import {
-  AspectRatioWiseImagesProps,
-  OriginalImageProps,
-} from "ikoncomponents";
+import { AspectRatioWiseImagesProps, OriginalImageProps } from "ikoncomponents";
 
 import { ProfileFormSchema } from "./schema";
 import { ProfileDataProps } from "../type";
@@ -45,8 +42,8 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
       USER_PHONE: profileData.userPhone || "",
       USER_PASSWORD: "" || "",
       confirmPassword: "",
-      about_me: profileData?.userDescription,
-      designation: profileData?.userDesignation,
+      about_me: profileData?.userDescription ?? "",
+      designation: profileData?.userDesignation ?? "",
       dob: profileData?.dateOfBirth && new Date(profileData.dateOfBirth),
     },
   });
@@ -108,10 +105,10 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
         userName: data.USER_NAME,
         password: data.confirmPassword || "",
         userPhone: data.USER_PHONE,
-        userEmail: data.USER_EMAIL,
+        // userEmail: data.USER_EMAIL,
         userProfileImage: thumbnail,
         userDescription: data.about_me,
-        dateOfBirth: data.dob,
+        dateOfBirth: data.dob ? data.dob.getTime() : null,
         userDesignation: data.designation,
       });
 

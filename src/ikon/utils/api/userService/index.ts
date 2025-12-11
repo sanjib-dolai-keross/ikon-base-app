@@ -223,9 +223,9 @@ export const saveUser = async (userData: any) => {
 
 // after microservices
 
-export const editUser = async (userData: any) => {
+export const editUser = async (userId: string, userData: any) => {
   console.log("inside editUser");
-  const userId = userData.userId;
+  
   try {
     let url = `${user_service_url}/${userId}`;
     const response = await apiRequest({

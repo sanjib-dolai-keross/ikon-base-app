@@ -25,3 +25,19 @@
 }
 
 
+
+/* Hide extra spaces coming from ikoncomponents */
+[class*="p-4"] {
+  padding: 0 !important;
+}
+
+/* Hide Favourites icon */
+a[href="/ikon-portal/apps/favourites/"] {
+  display: none !important;
+}
+
+/* Hide Last Visited icon */
+a[href="/ikon-portal/apps/last-visited/"] {
+  display: none !important;
+}
+

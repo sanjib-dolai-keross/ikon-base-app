@@ -6,7 +6,7 @@ import {
 
 async function AllAppData() {
   const accountId = await getActiveAccountId();
-  console.log("--- from AllAppData page ----");
+  //console.log("--- from AllAppData page ----");
   let allApps = [];
   const res = await getAvailableSoftwaresForAccount(accountId);
 

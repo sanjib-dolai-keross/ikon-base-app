@@ -70,12 +70,12 @@ export const apiRequest = async ({
 
     //  If access token expired -> try refresh
     if (response.status === 401) {
-      console.log("🔁 Access token expired → Trying refresh...");
+      console.log("Access token expired → Trying refresh...");
 
       const refreshResult = await resetRefreshToken();
 
       if (refreshResult?.status === "success") {
-        console.log("✅ Token refreshed → retrying request");
+        console.log("Token refreshed → retrying request");
 
         // Set new token for retry
         const newAccessToken = refreshResult.text.accessToken;

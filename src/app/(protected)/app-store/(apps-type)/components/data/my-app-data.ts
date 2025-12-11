@@ -6,7 +6,7 @@ import { getAllSoftwaresManagedByMe } from "@/ikon/utils/api/softwareSubscriptio
 async function MyAppData() {
   const accountId = await getActiveAccountId();
 
-  console.log("--- from my app data page ----");
+  //console.log("--- from my app data page ----");
   const res = await getAllSoftwaresManagedByMe(accountId);
   let myApps = [];
   if (res.status == "success") {

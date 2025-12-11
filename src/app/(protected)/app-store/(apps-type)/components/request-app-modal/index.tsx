@@ -1111,153 +1111,126 @@ export default function RequestAppModal({
   return (
     <>
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent
-          className="max-w-5xl"
-          onInteractOutside={(event) => event.preventDefault()}
+       <DialogContent className="max-w-4xl p-0">
+
+  <div className="p-6 space-y-6">
+
+    <DialogHeader>
+      <DialogTitle>Request App</DialogTitle>
+    </DialogHeader>
+
+    {isLoading ? (
+      <div className="h-[40vh] flex items-center justify-center">
+        <Loading />
+      </div>
+    ) : (
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-6 max-h-[60vh] overflow-y-auto pr-2"
         >
-          <DialogHeader>
-            <DialogTitle>Request App</DialogTitle>
-          </DialogHeader>
+          {/* Row 1 */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <FormInput
+              formControl={form.control}
+              name="appName"
+              label="App Name *"
+              placeholder="Enter App Name"
+            />
 
-          {isLoading ? (
-            <div className="space-y-4 h-[50vh] overflow-y-auto p-4">
-              <Loading />
+            <div className="flex flex-col gap-2">
+              <Label>App Category *</Label>
+              <Select
+                value={formData.appCategory}
+                onValueChange={(v) => handleChange("appCategory", v)}
+              >
+                <SelectTrigger><SelectValue placeholder="Select Category" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="engineering">Engineering</SelectItem>
+                  <SelectItem value="consulting">Consulting</SelectItem>
+                  <SelectItem value="data-management">Data Management</SelectItem>
+                  <SelectItem value="it-infrastructure">IT Infrastructure</SelectItem>
+                  <SelectItem value="energy">Energy</SelectItem>
+                  <SelectItem value="services">Services</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-          ) : (
-            <Card>
-              <CardContent className="space-y-4 h-[50vh] overflow-y-auto p-4">
-                <Form {...form}>
-                  <form
-                    onSubmit={form.handleSubmit(onSubmit)}
-                    className="flex flex-col gap-2"
-                  >
-                    {/* <form  className="flex flex-col gap-2"> */}
+          </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormInput
-                        formControl={form.control}
-                        name="appName"
-                        label="App Name *"
-                        placeholder="Enter App Name"
-                      />
-                      <div className="space-y-2">
-                        <Label>App Category</Label>
-                        <Select
-                          value={formData.appCategory}
-                          onValueChange={(value) =>
-                            handleChange("appCategory", value)
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="App Category" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="engineering">
-                              Engineering
-                            </SelectItem>
-                            <SelectItem value="consulting">
-                              Consulting
-                            </SelectItem>
-                            <SelectItem value="data-management">
-                              Data Management
-                            </SelectItem>
-                            <SelectItem value="it-infrastructure">
-                              IT Infrastructure
-                            </SelectItem>
-                            <SelectItem value="energy">Energy</SelectItem>
-                            <SelectItem value="services">Services</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
+          {/* Description */}
+          <FormTextarea
+            formControl={form.control}
+            name="appDescription"
+            label="App Description *"
+            placeholder="Enter description"
+          />
 
-                    <FormTextarea
-                      formControl={form.control}
-                      name={"appDescription"}
-                      label="App Description *"
-                      placeholder="Enter App Description"
-                    />
-                    <FormTextarea
-                      formControl={form.control}
-                      name={"appScope"}
-                      label="App Scope "
-                      placeholder="Enter App Scope"
-                    />
+          {/* Scope */}
+          <FormTextarea
+            formControl={form.control}
+            name="appScope"
+            label="App Scope"
+            placeholder="Enter App Scope"
+          />
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <FormComboboxInput
-                          placeholder="App Currency *"
-                          items={currencyItems}
-                          name={"appCurrency"}
-                          formControl={form.control}
-                          label="Currency *"
-                          // value={formData.appCurrency}
-                          onSelect={(value) =>
-                            handleChange("appCurrency", value)
-                          }
-                        />
-                      </div>
-                      <FormInput
-                        formControl={form.control}
-                        name="expectedBudget"
-                        label="Expected Budget"
-                        type="number"
-                        placeholder="Enter Expected Budget"
-                        value={formData.expectedBudget || ""}
-                        onChange={(e) =>
-                          handleChange("expectedBudget", Number(e.target.value))
-                        }
-                      />
-                    </div>
+          {/* Row 3 - Currency + Budget */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-2">
+              <FormComboboxInput
+                placeholder="Select Currency"
+                items={currencyItems}
+                name="appCurrency"
+                formControl={form.control}
+                label="Currency *"
+                onSelect={(v) => handleChange("appCurrency", v)}
+              />
+            </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <FormDateInput
-                          formControl={form.control}
-                          name="expectedStartDate"
-                          label="Expected Start Date"
-                          placeholder="Expected Start Date"
-                        />
-                      </div>
-                      <FormDateInput
-                        formControl={form.control}
-                        name="expectedEndDate"
-                        label="Expected End Date"
-                        placeholder="Expected End Date"
-                      />
-                    </div>
+            <FormInput
+              formControl={form.control}
+              name="expectedBudget"
+              label="Expected Budget"
+              type="number"
+              placeholder="Enter Expected Budget"
+              value={formData.expectedBudget || ""}
+              onChange={(e) =>
+                handleChange("expectedBudget", Number(e.target.value))
+              }
+            />
+          </div>
 
-                    <Button
-                      type="button"
-                      onClick={() => setAppLogoModalOpen(true)}
-                    >
-                      Upload App Logo
-                    </Button>
-                    <TextButton
-                      className="mt-3 text-sm ml-auto block"
-                      size={"sm"}
-                      // onClick={onSubmit}
-                      type="submit"
-                    >
-                      Save
-                    </TextButton>
-                  </form>
-                </Form>
-              </CardContent>
-            </Card>
-          )}
+          {/* Row 4 - Dates */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <FormDateInput
+              formControl={form.control}
+              name="expectedStartDate"
+              label="Expected Start Date"
+            />
+            <FormDateInput
+              formControl={form.control}
+              name="expectedEndDate"
+              label="Expected End Date"
+            />
+          </div>
 
-          <DialogFooter>
-            {/* <TextButton
-              className="mt-3"
-              onClick={form.handleSubmit(onSubmit)}
-              type="submit"
-            >
+          {/* Upload button */}
+          <Button type="button" onClick={() => setAppLogoModalOpen(true)}>
+            Upload App Logo
+          </Button>
+
+          {/* Save button */}
+          <div className="flex justify-end">
+            <TextButton size="sm" type="submit">
               Save
-            </TextButton> */}
-          </DialogFooter>
-        </DialogContent>
+            </TextButton>
+          </div>
+        </form>
+      </Form>
+    )}
+
+  </div>
+</DialogContent>
+
       </Dialog>
 
       <AppLogoComponent

@@ -4,7 +4,7 @@ import { clearAllCookieSession } from "./ikon/utils/session/cookieSession";
 const loginUrl =
   process.env.IKON_LOGIN_PAGE_URL ||
   process.env.DEV_TOOL_BASE_PATH + "/login.html";
-console.log("Middleware login URL:", loginUrl);
+//console.log("Middleware login URL:", loginUrl);
 
 // 1. Specify public routes
 const publicRoutes = [
