@@ -2,17 +2,18 @@ import React, { useEffect } from "react";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shadcn/ui/dialog";
+} from "ikoncomponents";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ReviewSchema } from "./components/schema";
 import { z } from "zod";
 import { Form, FormLabel } from "@/shadcn/ui/form";
-import { RadioGroup, RadioGroupItem } from "@/shadcn/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "ikoncomponents";
 import FormTextarea from "@/ikon/components/form-fields/textarea";
-import { Button } from "@/shadcn/ui/button";
+import { Button } from "ikoncomponents";
 export default function AddSoftwareReviewModal({
   open,
   onClose,
@@ -59,18 +60,14 @@ export default function AddSoftwareReviewModal({
   return (
     <>
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent
-          className="md:max-w-[30%] md:max-h-[90%] sm:max-w-[445px] sm:max-h-[100vh]"
-          onInteractOutside={(e) => {
-            e.preventDefault();
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle className="pl-4">
+              <DialogContent className="max-w-3xl w-full max-h-[85vh] flex flex-col bg-background  space-y-4">
+        
+          <DialogHeader className="text-center pt-1">
+            <DialogTitle className="text-center">
               Add a Review for {softwareName}
             </DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-5 max-h-[80vh] overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto px-4 space-y-6">
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
@@ -135,8 +132,10 @@ export default function AddSoftwareReviewModal({
                     formControl={form.control}
                   />
                 </div>
+          <DialogFooter className="pt-2 border-t border-border px-2">
 
                 <Button type="submit">Submit Review</Button>
+          </DialogFooter>
               </form>
             </Form>
           </div>

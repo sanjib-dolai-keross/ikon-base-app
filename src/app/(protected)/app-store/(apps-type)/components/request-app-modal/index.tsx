@@ -5,8 +5,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/shadcn/ui/dialog";
-import { Form } from "@/shadcn/ui/form";
+  IconTextButton,
+  Textarea,
+} from "ikoncomponents";
+import { Form } from "ikoncomponents";
 import FormInput from "@/ikon/components/form-fields/input";
 import {
   Select,
@@ -14,11 +16,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shadcn/ui/select";
-import { Card, CardContent } from "@/shadcn/ui/card";
+} from "ikoncomponents";
+import { Card, CardContent } from "ikoncomponents";
 import { useForm } from "react-hook-form";
 import { TextButton } from "@/ikon/components/buttons";
-import { Label } from "@/shadcn/ui/label";
+import { Label } from "ikoncomponents";
 import { requestSoftware } from "@/ikon/utils/api/softwareService/index";
 import { toast } from "sonner";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -1025,6 +1027,7 @@ import FormTextarea from "@/ikon/components/form-fields/textarea";
 import { Input } from "@/shadcn/ui/input";
 import ComboboxInput from "@/ikon/components/combobox-input";
 import FormComboboxInput from "@/ikon/components/form-fields/combobox-input";
+import { Save } from "lucide-react";
 
 export default function RequestAppModal({
   open,
@@ -1108,139 +1111,156 @@ export default function RequestAppModal({
     }
   };
 
-  return (
-    <>
-      <Dialog open={open} onOpenChange={onClose}>
-       <DialogContent className="max-w-4xl p-0">
+return (
+  <>
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-3xl w-full max-h-[85vh] flex flex-col bg-background  space-y-4">
 
-  <div className="p-6 space-y-6">
+        {/* HEADER */}
+        <DialogHeader className="text-center pt-1">
+          <DialogTitle className="text-center">Request App</DialogTitle>
+        </DialogHeader>
 
-    <DialogHeader>
-      <DialogTitle>Request App</DialogTitle>
-    </DialogHeader>
-
-    {isLoading ? (
-      <div className="h-[40vh] flex items-center justify-center">
-        <Loading />
-      </div>
-    ) : (
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-6 max-h-[60vh] overflow-y-auto pr-2"
-        >
-          {/* Row 1 */}
-          <div className="grid md:grid-cols-2 gap-6">
-            <FormInput
-              formControl={form.control}
-              name="appName"
-              label="App Name *"
-              placeholder="Enter App Name"
-            />
-
-            <div className="flex flex-col gap-2">
-              <Label>App Category *</Label>
-              <Select
-                value={formData.appCategory}
-                onValueChange={(v) => handleChange("appCategory", v)}
-              >
-                <SelectTrigger><SelectValue placeholder="Select Category" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="engineering">Engineering</SelectItem>
-                  <SelectItem value="consulting">Consulting</SelectItem>
-                  <SelectItem value="data-management">Data Management</SelectItem>
-                  <SelectItem value="it-infrastructure">IT Infrastructure</SelectItem>
-                  <SelectItem value="energy">Energy</SelectItem>
-                  <SelectItem value="services">Services</SelectItem>
-                </SelectContent>
-              </Select>
+        {/* FORM BODY */}
+        <div className="flex-1 overflow-y-auto px-4 space-y-6">
+          {isLoading ? (
+            <div className="h-[40vh] flex items-center justify-center">
+              <Loading />
             </div>
-          </div>
+          ) : (
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 
-          {/* Description */}
-          <FormTextarea
-            formControl={form.control}
-            name="appDescription"
-            label="App Description *"
-            placeholder="Enter description"
-          />
+                {/* ROW 1 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
 
-          {/* Scope */}
-          <FormTextarea
-            formControl={form.control}
-            name="appScope"
-            label="App Scope"
-            placeholder="Enter App Scope"
-          />
+                  <FormInput
+                    formControl={form.control}
+                    name="appName"
+                    label="App Name *"
+                    placeholder="Enter App Name"
+                    
+                  />
 
-          {/* Row 3 - Currency + Budget */}
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="flex flex-col gap-2">
-              <FormComboboxInput
-                placeholder="Select Currency"
-                items={currencyItems}
-                name="appCurrency"
-                formControl={form.control}
-                label="Currency *"
-                onSelect={(v) => handleChange("appCurrency", v)}
-              />
-            </div>
+                  <FormComboboxInput
+                    formControl={form.control}
+                    name="appCategory"
+                    label="App Category *"
+                    placeholder="Select Category"
+                    items={[
+                      { label: "Engineering", value: "engineering" },
+                      { label: "Consulting", value: "consulting" },
+                      { label: "Data Management", value: "data-management" },
+                      { label: "IT Infrastructure", value: "it-infrastructure" },
+                      { label: "Energy", value: "energy" },
+                      { label: "Services", value: "services" },
+                    ]}
+                    className="w-full"
+                    onSelect={(v) => handleChange("appCategory", v)}
+                  />
 
-            <FormInput
-              formControl={form.control}
-              name="expectedBudget"
-              label="Expected Budget"
-              type="number"
-              placeholder="Enter Expected Budget"
-              value={formData.expectedBudget || ""}
-              onChange={(e) =>
-                handleChange("expectedBudget", Number(e.target.value))
-              }
-            />
-          </div>
+                </div>
 
-          {/* Row 4 - Dates */}
-          <div className="grid md:grid-cols-2 gap-6">
-            <FormDateInput
-              formControl={form.control}
-              name="expectedStartDate"
-              label="Expected Start Date"
-            />
-            <FormDateInput
-              formControl={form.control}
-              name="expectedEndDate"
-              label="Expected End Date"
-            />
-          </div>
+                {/* DESCRIPTION */}
+                <div className="space-y-1">
+                  <Label>App Description *</Label>
+                  <Textarea
+                    {...form.register("appDescription")}
+                    className="min-h-[10px] bg-background text-foreground border border-border rounded-md px-3 py-2 focus-visible:ring-1 focus-visible:ring-ring"
+                    placeholder="Enter description"
+                  />
+                </div>
 
-          {/* Upload button */}
-          <Button type="button" onClick={() => setAppLogoModalOpen(true)}>
-            Upload App Logo
-          </Button>
+                {/* SCOPE */}
+                <div className="space-y-1">
+                  <Label>App Scope</Label>
+                  <Textarea
+                    {...form.register("appScope")}
+                    className="min-h-[10px] bg-background text-foreground border border-border rounded-md px-3 py-2 focus-visible:ring-1 focus-visible:ring-ring"
+                    placeholder="Enter App Scope"
+                  />
+                </div>
 
-          {/* Save button */}
-          <div className="flex justify-end">
-            <TextButton size="sm" type="submit">
-              Save
-            </TextButton>
-          </div>
-        </form>
-      </Form>
-    )}
+                {/* ROW 3: CURRENCY + BUDGET */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-  </div>
-</DialogContent>
+                  <FormComboboxInput
+                    placeholder="Select Currency"
+                    items={currencyItems}
+                    name="appCurrency"
+                    formControl={form.control}
+                    label="Currency *"
+                    className="w-full"
+                    onSelect={(v) => handleChange("appCurrency", v)}
+                  />
 
-      </Dialog>
+                  <FormInput
+                    formControl={form.control}
+                    name="expectedBudget"
+                    label="Expected Budget"
+                    type="number"
+                    placeholder="Enter Expected Budget"
+                    value={formData.expectedBudget || ""}
+                    onChange={(e) =>
+                      handleChange("expectedBudget", Number(e.target.value))
+                    }
+                  />
 
-      <AppLogoComponent
-        isAppLogoDialogOpen={appLogoModalOpen}
-        onCloseAppLogoDialog={() => setAppLogoModalOpen(false)}
-        onAppIconSelection={handleChange}
-        selectedIcon={formData.appIcon}
-        setAppLogoResourceId={setAppLogoResourceId}
-        setVideoResourceId={setVideoResourceId}
-      />
-    </>
-  );
+                </div>
+
+                {/* ROW 4: DATES */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                  <FormDateInput
+                    formControl={form.control}
+                    name="expectedStartDate"
+                    label="Expected Start Date"
+                    popoverClassName="z-50"
+                  />
+
+                  <FormDateInput
+                    formControl={form.control}
+                    name="expectedEndDate"
+                    label="Expected End Date"
+                    popoverClassName="z-50"
+                  />
+
+                </div>
+
+                {/* Upload Logo */}
+                <div className="pt-1">
+                  <Button type="button" onClick={() => setAppLogoModalOpen(true)}>
+                    Upload App Logo
+                  </Button>
+                </div>
+
+              </form>
+            </Form>
+          )}
+        </div>
+
+        {/* FOOTER */}
+        <DialogFooter className="pt-4 border-t border-border px-2">
+          <IconTextButton onClick={form.handleSubmit(onSubmit)}>
+            <Save /> Save
+          </IconTextButton>
+        </DialogFooter>
+
+      </DialogContent>
+    </Dialog>
+
+    {/* LOGO MODAL */}
+    <AppLogoComponent
+      isAppLogoDialogOpen={appLogoModalOpen}
+      onCloseAppLogoDialog={() => setAppLogoModalOpen(false)}
+      onAppIconSelection={handleChange}
+      selectedIcon={formData.appIcon}
+      setAppLogoResourceId={setAppLogoResourceId}
+      setVideoResourceId={setVideoResourceId}
+    />
+  </>
+);
+
+
+
 }

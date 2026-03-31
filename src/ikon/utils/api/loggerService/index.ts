@@ -49,7 +49,7 @@ export const getAccountActivity = async (startTs:any,endTs:any,nextCursorTs:any,
   
     try {
       const url = `${logger_service_activity_url}/account?${params.toString()}`;
-  
+        console.log(" Activity url------------------",url);
       const response = await apiRequest({
         url: url,
         method: "GET",

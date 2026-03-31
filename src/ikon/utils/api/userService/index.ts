@@ -208,6 +208,7 @@ export const saveUser = async (userData: any) => {
       body: userData,
       isAutorizationRequired: true,
     });
+    console.log("response from create user api call", response);
     if (response?.status == "failure") {
       throw new Error(response.message);
     }
@@ -226,7 +227,7 @@ export const saveUser = async (userData: any) => {
 export const editUser = async (userId: string, userData: any) => {
   console.log("inside editUser");
   
-  try {
+  try { 
     let url = `${user_service_url}/${userId}`;
     const response = await apiRequest({
       method: "PUT",
@@ -234,6 +235,7 @@ export const editUser = async (userId: string, userData: any) => {
       body: userData,
       isAutorizationRequired: true,
     });
+    console.log("response from edit user api call", response);
     if (response?.status == "failure") {
       throw new Error(response.message);
     }
@@ -248,28 +250,42 @@ export const editUser = async (userId: string, userData: any) => {
 };
 
 export const editUserProfile = async (userData: any) => {
-  console.log("inside editUserProfile");
-  const userId = userData.userId;
   try {
-    let url = `${user_service_url}/profile`;
+    const url = `${user_service_url}/profile`;
+
     const response = await apiRequest({
       method: "PUT",
-      url: url,
+      url,
       body: userData,
       isAutorizationRequired: true,
     });
-    if (response?.status == "failure") {
-      throw new Error(response.message);
+
+    // backend error (Spring)
+    if (response?.ikonErrorCode || response?.status >= 400) {
+      return {
+        status: "failure",
+        message: response?.message || "Unknown backend error",
+      };
     }
+
+    // API wrapper error
+    if (response?.status === "failure") {
+      return {
+        status: "failure",
+        message: response.message,
+      };
+    }
+
     return { status: "success", text: response };
-  } catch (error) {
+
+  } catch (error: any) {
     return {
-      status: "faliure",
-      text:
-        error instanceof Error ? error.message : "An unknown error occurred",
+      status: "failure",
+      message: error?.message || "Request failed",
     };
   }
 };
+
 
 // after microservices
 

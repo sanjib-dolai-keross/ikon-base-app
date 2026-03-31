@@ -19,7 +19,6 @@ import {
   PasswordStrengthMeter,
   ImageCropperProvider,
 } from "ikoncomponents";
-
 import { AspectRatioWiseImagesProps, OriginalImageProps } from "ikoncomponents";
 
 import { ProfileFormSchema } from "./schema";
@@ -43,10 +42,12 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
       USER_PASSWORD: "" || "",
       confirmPassword: "",
       about_me: profileData?.userDescription ?? "",
-      designation: profileData?.userDesignation ?? "",
+      designation: profileData.userDesignation ?? "",
       dob: profileData?.dateOfBirth && new Date(profileData.dateOfBirth),
     },
   });
+  
+//console.log("PROFILE DATA FROM BACKEND:", profileData);
 
   const [isHovering, setIsHovering] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -100,25 +101,31 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
         }
       }
 
-      const message = await editUserProfile({
-        userId: profileData.USER_ID,
-        userName: data.USER_NAME,
-        password: data.confirmPassword || "",
-        userPhone: data.USER_PHONE,
-        // userEmail: data.USER_EMAIL,
-        userProfileImage: thumbnail,
-        userDescription: data.about_me,
-        dateOfBirth: data.dob ? data.dob.getTime() : null,
-        userDesignation: data.designation,
-      });
+   const payload: any = {
+  userName: data.USER_NAME,
+  password: data.confirmPassword || "",
+  userPhone: data.USER_PHONE,
+  userDescription: data.about_me,
+  dateOfBirth: data.dob ? data.dob.toISOString().split("T")[0] : null,
+  
+  
+};
 
-      if (message?.status === "success") {
-        toast.success("User edited for '" + data.USER_NAME + "'");
-      } else {
-        toast.error(
-          "There was an error in updating data for " + profileData?.USER_NAME
-        );
-      }
+if (thumbnail) {
+  payload.userProfileImage = thumbnail;
+}
+
+//console.log("PROFILE UPDATE PAYLOAD (FRONTEND → BACKEND):", payload);
+console.log("THUMBNAIL AFTER UPLOAD:", thumbnail);
+
+const res = await editUserProfile(payload);
+
+if (res?.status === "success") {
+  toast.success("Profile updated successfully");
+} else {
+  toast.error(res?.message || "Profile update failed");
+}
+
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong while updating profile");
@@ -130,7 +137,7 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(saveProfile)}>
           <div className="grid grid-cols-[auto_1fr] gap-6 mb-6">
-            <div>
+            <div className="pt-4 ">
               <ImageCropperProvider
                 uploadedImages={uploadedImages}
                 onCropperChange={onCropperChange}
@@ -145,6 +152,7 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
                 >
                   <Avatar className="w-40 h-40">
                     <AvatarImage
+                      
                       src={aspectRatioWiseImages?.icon || imageUrl}
                     />
                     <AvatarFallback>
@@ -177,6 +185,7 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
               name={"USER_LOGIN"}
               label={"User Login"}
               placeholder={"Enter User Login"}
+               disabled={true}
             />
             <FormInput
               formControl={form.control}
@@ -189,6 +198,8 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
               name={"USER_EMAIL"}
               label={"User Email"}
               placeholder={"Enter User Email"}
+                disabled={true}
+
             />
             <FormInput
               formControl={form.control}
@@ -201,7 +212,7 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
               name={"designation"}
               label={"Designation"}
               placeholder={"Enter Designation"}
-              disabled={true}
+               disabled={true}
             />
             <FormDateInput
               formControl={form.control}
@@ -229,10 +240,13 @@ function ProfileForm({ profileData }: { profileData: ProfileDataProps }) {
             />
           </div>
 
-          <IconTextButton className="mt-10">
-            <Save />
-            Save
-          </IconTextButton>
+      <div className="pt-1 pr-1 flex justify-end">
+  <IconTextButton>
+    <Save />
+    Save
+  </IconTextButton>
+</div>
+
         </form>
       </Form>
     </div>

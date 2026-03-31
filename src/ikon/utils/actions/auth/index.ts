@@ -25,26 +25,15 @@ export const getTicket = async (): Promise<string | undefined> => {
   return await getCookieSession("ticket");
 };
 
-export const getProfileData = async (): Promise<
-  GetLoggedInUserProfileReturnProps & GetLoggedInUserProfileDetailsReturnProps
-> => {
-  let data1: GetLoggedInUserProfileReturnProps =
-    {} as GetLoggedInUserProfileReturnProps;
+export const getProfileData = async () => {
   try {
-    data1 = await getLoggedInUserProfile();
+    return await getLoggedInUserProfile(); // single source of truth
   } catch (error) {
     console.error(error);
+    return {};
   }
-  let data2: GetLoggedInUserProfileDetailsReturnProps =
-    {} as GetLoggedInUserProfileDetailsReturnProps;
-  try {
-    data2 = await getLoggedInUserProfileDetails();
-  } catch (error) {
-    console.error(error);
-  }
-
-  return { ...data1, ...data2 };
 };
+
 
 export async function signOut() {
   try {

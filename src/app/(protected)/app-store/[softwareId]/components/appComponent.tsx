@@ -127,6 +127,8 @@ export default function AppComponent({
 const [isUnsubscribing, setIsUnsubscribing] = useState(false);
 const [isTogglingStatus, setIsTogglingStatus] = useState(false);
 const [isRequestingTrial, setIsRequestingTrial] = useState(false);
+const [isPageLoading, setIsPageLoading] = useState(true);
+
 
 
 
@@ -209,121 +211,136 @@ const [isRequestingTrial, setIsRequestingTrial] = useState(false);
     },
   ];
 
-  useEffect(() => {
-    const fetchSoftwareDetails = async () => {
-      if (param.softwareId) {
-        try {
-          setIsReviewDataLoading(true);
+useEffect(() => {
 
-          const appDetails = await getSoftwareDetailsFromSoftwareId(
-            param.softwareId
-          );
-          const accountId = await getActiveAccountId();
-          const subscribedApps = await getAllSubscribedSoftwaresForClient(
-            accountId
-          );
+  const fetchSoftwareDetails = async () => {
+    if (param.softwareId) {
+      try {
+        setIsPageLoading(true);
 
-          if (subscribedApps.status == "success") {
-            setSubscribedSoftwareList(subscribedApps.text);
-          }
+        setIsReviewDataLoading(true);
 
-          if (appDetails.status == "success") {
-            setSoftwareActive(appDetails.text.active);
-            if (appDetails.text.logoResourceId) {
-              const res = await getFileResourcePlatform(
-                // "2641e85f-793b-456d-81ac-3ff88adf5e50"
-                // "6aba46ae-d45e-4bcd-be9f-a6380adc2be1"
-                appDetails.text.logoResourceId
-              );
-              const blob = URL.createObjectURL(res.text);
-              setCustomImageURL(blob);
-            }
-            setAppDetails(appDetails.text);
-          }
-          const avgRatingsData = await getAverageAndTotalRatingForSoftware(
-            param.softwareId
-          );
-          if (avgRatingsData.status == "success") {
-            setRatingStatus(avgRatingsData.text);
-            console.log(avgRatingsData.text);
-          }
-          setIsReviewDataLoading(false);
-        } catch (error) {
-          console.error("Error fetching software details:", error);
+        const appDetails = await getSoftwareDetailsFromSoftwareId(
+          param.softwareId
+        );
+
+        const accountId = await getActiveAccountId();
+        const subscribedApps = await getAllSubscribedSoftwaresForClient(
+          accountId
+        );
+
+        if (subscribedApps.status === "success") {
+          setSubscribedSoftwareList(subscribedApps.text);
         }
+
+        if (appDetails.status === "success") {
+          setSoftwareActive(appDetails.text.active);
+
+          if (appDetails.text.logoResourceId) {
+            const res = await getFileResourcePlatform(
+              appDetails.text.logoResourceId
+            );
+            const blob = URL.createObjectURL(res.text);
+            setCustomImageURL(blob);
+          }
+
+          setAppDetails(appDetails.text);
+        }
+
+
+        const avgRatingsData =
+          await getAverageAndTotalRatingForSoftware(param.softwareId);
+
+        if (avgRatingsData.status === "success") {
+          setRatingStatus(avgRatingsData.text);
+        }
+
+      } catch (error) {
+        console.error("Error fetching software details:", error);
+      } finally {
+        setIsReviewDataLoading(false);
+        setIsPageLoading(false); // 
       }
-    };
-    fetchSoftwareDetails();
-  }, []);
+    }
+  };
+
+  fetchSoftwareDetails();
+}, []);
+
 
  const subscribeApp = async () => {
   try {
     setIsSubscribing(true);
 
-    const requestForFinalSubscriptionResult =
-      await requestForFinalSubscription(param.softwareId);
+    const res = await requestForFinalSubscription(param.softwareId);
+    console.log("Subscription response:", res);
 
-    if (requestForFinalSubscriptionResult?.status === "success") {
-      toast.success("Subscription request sent successfully!");
+    if (res.status === "success") {
+      toast.success(res.message);
 
-      // ✅ INSTANT UI UPDATE (NO REFRESH)
+      // INSTANT UI UPDATE
       setSubscribedSoftwareList((prev) => [
         ...prev,
         { softwareId: param.softwareId },
       ]);
-    } else {
-      toast.error("There was an error in subscribing app ");
+      return;
     }
+
+    //  BACKEND ERROR
+    toast.error(res.message || "Failed to subscribe");
+  } catch (err: any) {
+    toast.error(err?.message || "Something went wrong");
   } finally {
     setIsSubscribing(false);
   }
 };
 
+
 const requsetAppTrial = async () => {
   try {
     setIsRequestingTrial(true);
 
-    const requestForFinalTrialResult = await requestForTrial(param.softwareId);
+    const res = await requestForTrial(param.softwareId);
+    console.log("Trial response:", res);
 
-    if (requestForFinalTrialResult?.status === "success") {
-      toast.success("Trial request sent successfully !!");
-
-      // ✅ THIS LINE MAKES UI CHANGE IMMEDIATELY LIKE OLD CODE
-      setSubscribedSoftwareList((prev) => [
-        ...prev,
-        { softwareId: param.softwareId },
-      ]);
-    } else {
-      toast.error("There was an error in sending trial request ");
+    if (res.status === "success") {
+      toast.success(res.message);
+      return;
     }
+
+    toast.error(res.message);
+  } catch (err: any) {
+    toast.error(err?.message || "Something went wrong");
   } finally {
     setIsRequestingTrial(false);
   }
 };
 
 
+
 const handleShare = () => {
-  toast.success("Share feature is under development!");
+  toast.info("Share feature is under development!");
 };
 
- const unsubscribeApp = async () => {
+const unsubscribeApp = async () => {
   try {
     setIsUnsubscribing(true);
 
-    const requestForFinalSubscriptionResult = await unsubscribeSoftware(
-      param.softwareId
-    );
+    const res = await unsubscribeSoftware(param.softwareId);
+    console.log("Unsubscribe response:", res);
 
-    if (requestForFinalSubscriptionResult?.status === "success") {
-      toast.success("App unsubscribed successfully!");
+    if (res.status === "success") {
+      toast.success(res.message);
 
-      // ✅ INSTANT UI UPDATE (NO REFRESH)
       setSubscribedSoftwareList((prev) =>
         prev.filter((item) => item.softwareId !== param.softwareId)
       );
-    } else {
-      toast.error("There was an error in unsubscribing app ");
+      return;
     }
+
+    toast.error(res.message);
+  } catch (err: any) {
+    toast.error(err?.message || "Something went wrong");
   } finally {
     setIsUnsubscribing(false);
   }
@@ -338,7 +355,7 @@ const handleShare = () => {
 
       if (message?.status === "success") {
         toast.success("App deactivated successfully!!");
-        setSoftwareActive(false); // ✅ INSTANT UI UPDATE
+        setSoftwareActive(false); // INSTANT UI UPDATE
       } else {
         toast.error("There was an error in deactivating app ");
       }
@@ -347,7 +364,7 @@ const handleShare = () => {
 
       if (message?.status === "success") {
         toast.success("App activated successfully!!");
-        setSoftwareActive(true); // ✅ INSTANT UI UPDATE
+        setSoftwareActive(true); //  INSTANT UI UPDATE
       } else {
         toast.error("There was an error in activating app ");
       }
@@ -403,8 +420,17 @@ const handleShare = () => {
 
     // getInnitialReviewData();
   };
+  if (isPageLoading) {
+  return (
+    <div className="flex items-center justify-center min-h-[60vh]">
+      <Loading />
+    </div>
+  );
+}
+
   return (
     <>
+    
       <ShowReview
         open={openReview}
         setOpen={setOpenReview}
@@ -470,10 +496,11 @@ const handleShare = () => {
    <Button
   variant="default"
   onClick={requsetAppTrial}
-  disabled={isRequestingTrial}
+ 
 >
-  {isRequestingTrial ? "Requesting..." : "Request for trial"}
+  Request for Trial
 </Button>
+
 <Button variant="default" onClick={handleShare}>
   Share
 </Button>

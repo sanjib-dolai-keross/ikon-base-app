@@ -53,8 +53,7 @@ const mobileItems = [
 ];
 
 // Shared grid + card layout for both sections
-const GRID_CLASS =
-  "grid gap-6 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]";
+const GRID_CLASS = "grid gap-6 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]";
 const CARD_CLASS = "h-full w-full max-w-[340px] mx-auto flex flex-col";
 
 function AppCards({ items, appType }: { items: any[]; appType?: string }) {
@@ -65,9 +64,9 @@ function AppCards({ items, appType }: { items: any[]; appType?: string }) {
 
   const { searchQuery, setSearchQuery, setCurrentSelectedAppData } = context;
 
-  const [customImageURLs, setCustomImageURLs] = useState<Record<string, string>>(
-    {}
-  );
+  const [customImageURLs, setCustomImageURLs] = useState<
+    Record<string, string>
+  >({});
 
   useEffect(() => {
     setCurrentSelectedAppData(items);
@@ -123,14 +122,14 @@ function AppCards({ items, appType }: { items: any[]; appType?: string }) {
         <div className={GRID_CLASS}>
           {items
             .filter((item) =>
-              item?.softwareName
-                ?.toLowerCase()
-                .includes(normalizedSearch)
+              item?.softwareName?.toLowerCase().includes(normalizedSearch)
             )
             .map((item) => (
               <Card key={item.softwareId} className={CARD_CLASS}>
                 <Link
-                  href={`/app-store/${item.softwareId}?name=${encodeURIComponent(
+                  href={`/app-store/${
+                    item.softwareId
+                  }?name=${encodeURIComponent(
                     item.softwareName.replace(/\s+/g, "-")
                   )}`}
                   className="flex flex-col h-full"
@@ -179,51 +178,57 @@ function AppCards({ items, appType }: { items: any[]; appType?: string }) {
         </Button>
       </div>
 
-      {seeAllMobileApp && (
-        <div className={GRID_CLASS}>
-          {mobileItems
-            .filter((item) =>
-              item.SOFTWARE_NAME.toLowerCase().includes(normalizedSearch)
-            )
-            .map((item) => (
-              <Card key={item.SOFTWARE_ID} className={CARD_CLASS}>
-                <Link
-                  href={`/app-store/${item.SOFTWARE_ID}?name=${encodeURIComponent(
-                    item.SOFTWARE_NAME.replace(/\s+/g, "-")
-                  )}&type=${type}`}
-                  className="flex flex-col h-full"
-                >
-                  <CardHeader className="p-3">
-                    <AspectRatio ratio={16 / 9}>
-                      <img
-                        src={
-                          imageMap[item.SOFTWARE_NAME] ||
-                          imageMap["Default"]
-                        }
-                        alt="App"
-                        className="rounded-md w-full h-full object-cover"
-                      />
-                    </AspectRatio>
-                  </CardHeader>
+      {seeAllMobileApp &&
+        (mobileItems.length === 0 ? (
+          <div className="text-sm text-muted-foreground text-center py-6">
+            No mobile applications available
+          </div>
+        ) : (
+          <div className={GRID_CLASS}>
+            {mobileItems
+              .filter((item) =>
+                item.SOFTWARE_NAME.toLowerCase().includes(normalizedSearch)
+              )
+              .map((item) => (
+                <Card key={item.SOFTWARE_ID} className={CARD_CLASS}>
+                  <Link
+                    href={`/app-store/${
+                      item.SOFTWARE_ID
+                    }?name=${encodeURIComponent(
+                      item.SOFTWARE_NAME.replace(/\s+/g, "-")
+                    )}&type=${type}`}
+                    className="flex flex-col h-full"
+                  >
+                    <CardHeader className="p-3">
+                      <AspectRatio ratio={16 / 9}>
+                        <img
+                          src={
+                            imageMap[item.SOFTWARE_NAME] || imageMap["Default"]
+                          }
+                          alt="App"
+                          className="rounded-md w-full h-full object-cover"
+                        />
+                      </AspectRatio>
+                    </CardHeader>
 
-                  <CardContent className="p-3 pt-1 space-y-1 mt-auto">
-                    <div className="flex justify-between items-center text-sm">
-                      <h1 className="truncate font-medium">
-                        {item.SOFTWARE_NAME}
-                      </h1>
-                      <small className="text-xs text-muted-foreground">
-                        V{item.SOFTWARE_VERSION}
-                      </small>
-                    </div>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {item.SOFTWARE_DESCRIPTION}
-                    </p>
-                  </CardContent>
-                </Link>
-              </Card>
-            ))}
-        </div>
-      )}
+                    <CardContent className="p-3 pt-1 space-y-1 mt-auto">
+                      <div className="flex justify-between items-center text-sm">
+                        <h1 className="truncate font-medium">
+                          {item.SOFTWARE_NAME}
+                        </h1>
+                        <small className="text-xs text-muted-foreground">
+                          V{item.SOFTWARE_VERSION}
+                        </small>
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        {item.SOFTWARE_DESCRIPTION}
+                      </p>
+                    </CardContent>
+                  </Link>
+                </Card>
+              ))}
+          </div>
+        ))}
     </>
   );
 }

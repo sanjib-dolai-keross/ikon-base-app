@@ -1,4 +1,4 @@
-// "use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
@@ -16,9 +16,6 @@ import Loading from "@/app/(protected)/app-store/(apps-type)/loading";
 import AppLogoComponent from "@/app/(protected)/app-store/(apps-type)/components/app-logo-modal";
 
 import {
-  Button,
-  Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogFooter,
@@ -32,10 +29,22 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
-  TextButton,
+  IconTextButton,
 } from "ikoncomponents";
+import { Save } from "lucide-react";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-/* ---------------- TYPES ---------------- */
+
+export const CreateAppSchema = z.object({
+  appName: z.string().min(1, "App Name is required"),
+  appVersion: z.string().min(1, "App Version is required"),
+  appCategory: z.string().min(1, "Category is required"),
+  appDescription: z.string().min(1, "Description is required"),
+  appLink: z.string().optional(),
+price: z.coerce.number().optional(),
+  appIcon: z.string().optional(),
+});
 
 interface AppFormData {
   appName: string;
@@ -49,8 +58,6 @@ interface AppFormData {
   appDescription: string;
   appIcon: string;
 }
-
-/* ---------------- DEFAULT VALUES ---------------- */
 
 const initialFormData: AppFormData = {
   appName: "",
@@ -77,7 +84,8 @@ export default function CreateAppModal({
   softwareId?: string;
 }) {
   const form = useForm<AppFormData>({
-    defaultValues: initialFormData,
+      resolver: zodResolver(CreateAppSchema),
+      defaultValues: initialFormData,
   });
 
   const [isLoading, setIsLoading] = useState(true);
@@ -85,8 +93,7 @@ export default function CreateAppModal({
   const [appLogoResourceId, setAppLogoResourceId] = useState("");
   const [videoResourceId, setVideoResourceId] = useState<string | null>(null);
 
-  /* ---------------- PREFILL EDIT ---------------- */
-
+  /* ---------------- PREFILL WHEN EDITING ---------------- */
   useEffect(() => {
     const fetchEdit = async () => {
       if (!open) return;
@@ -126,13 +133,12 @@ export default function CreateAppModal({
     fetchEdit();
   }, [open, isCalledfromEdit, softwareId, form]);
 
-  /* ---------------- SAVE ---------------- */
-
+  /* ---------------- SAVE APP ---------------- */
   const saveAppDetails = async () => {
     const formData = form.getValues();
     const accountId = await getActiveAccountId();
 
-    const softwareData: any = {
+    const payload: any = {
       softwareName: formData.appName,
       displayName: formData.appName,
       repoName: formData.appName.replace(/\s+/g, "") + "_repoName",
@@ -153,15 +159,13 @@ export default function CreateAppModal({
     };
 
     if (isCalledfromEdit) {
-      softwareData.softwareId = softwareId;
-      const msg = await editSoftware(softwareData);
-
+      payload.softwareId = softwareId;
+      const msg = await editSoftware(payload);
       msg?.status === "success"
         ? toast.success("App edited successfully!")
         : toast.error("Error editing app");
     } else {
-      const msg = await creatSoftwareFromData(softwareData);
-
+      const msg = await creatSoftwareFromData(payload);
       msg?.status === "success"
         ? toast.success("App created successfully!")
         : toast.error("Error creating app");
@@ -171,74 +175,108 @@ export default function CreateAppModal({
   };
 
   /* ---------------- UI ---------------- */
-
   return (
     <>
       <Dialog open={open} onOpenChange={onClose}>
-     <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-3xl w-full max-h-[85vh] flex flex-col bg-background  space-y-4">
 
-  <div className="p-6 space-y-6">
+          {/* HEADER */}
+          <DialogHeader className="text-center pt-1">
+            <DialogTitle className="text-center">
+              {isCalledfromEdit ? "Edit App" : "Create App"}
+            </DialogTitle>
+          </DialogHeader>
 
-    <DialogHeader>
-      <DialogTitle>{isCalledfromEdit ? "Edit App" : "Create App"}</DialogTitle>
-    </DialogHeader>
-
-    {isLoading ? (
-      <div className="h-[40vh] flex items-center justify-center">
-        <Loading />
-      </div>
-    ) : (
-      <div className="space-y-6 max-h-[60vh] overflow-y-auto pr-2">
-
-        <FormProvider {...form}>
-          <form className="space-y-6">
-
-            {/* Row 1 */}
-            <div className="grid md:grid-cols-2 gap-6">
-              <FormInput name="appName" label="App Name *" control={form.control} />
-              <FormInput name="appVersion" label="App Version *" control={form.control} />
-            </div>
-
-            {/* Row 2 */}
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="flex flex-col gap-2">
-                <Label>Category</Label>
-                <Select
-                  value={form.watch("appCategory")}
-                  onValueChange={(v) => form.setValue("appCategory", v)}
-                >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="engineering">Engineering</SelectItem>
-                    <SelectItem value="consulting">Consulting</SelectItem>
-                  </SelectContent>
-                </Select>
+          {/* FORM BODY */}
+          <div className="flex-1 overflow-y-auto px-4 space-y-6">
+            {isLoading ? (
+              <div className="h-[40vh] flex items-center justify-center">
+                <Loading />
               </div>
+            ) : (
+              <FormProvider {...form}>
+                <form className="space-y-6">
+                  {/* ROW 1 */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
+                    <FormInput
+                      name="appName"
+                      label="App Name *"
+                      control={form.control}
+                      className="bg-background"
+                      placeholder="Enter App Name"
+                    />
+                    <FormInput
+                      name="appVersion"
+                      label="App Version *"
+                      control={form.control}
+                       className="bg-background"
+                      placeholder="Enter App Version"
+                    />
+                  </div>
 
-              <FormInput name="appLink" label="App Link" control={form.control} />
-            </div>
+                  {/* ROW 2 */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-background"> 
+                    <div className="space-y-1  bg-background">
+                      <Label>Category *</Label>
+                      <Select
+                        value={form.watch("appCategory")}
+                        onValueChange={(v) => form.setValue("appCategory", v)}
+                      >
+                        
+                        <SelectTrigger className="w-full bg-background">
+                          <SelectValue placeholder="Select category  bg-background" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="engineering">Engineering</SelectItem>
+                          <SelectItem value="consulting">Consulting</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      {form.formState.errors.appCategory && (
+  <p className="text-sm text-destructive">
+    {form.formState.errors.appCategory.message}
+  </p>
+)}
 
-            {/* Description */}
-            <div className="flex flex-col gap-2">
-              <Label>Description</Label>
-              <Textarea {...form.register("appDescription")} className="min-h-[120px]" />
-            </div>
+                    </div>
 
-          </form>
-        </FormProvider>
+                    <FormInput
+                      name="appLink"
+                      label="App Link"
+                      control={form.control}
+                       className="bg-background"
+                      placeholder="Enter App Link"
+                    />
+                  </div>
 
-      </div>
-    )}
+                  {/* DESCRIPTION */}
+                  <div className="space-y-1">
+                    <Label>Description *</Label>
+                    <Textarea
+                      {...form.register("appDescription")}
+                      className="min-h-[100px] "
+                    />
+                      {form.formState.errors.appDescription && (
+    <p className="text-sm text-destructive">
+      {form.formState.errors.appDescription.message}
+    </p>
+  )}
+                  </div>
+                </form>
+              </FormProvider>
+            )}
+          </div>
 
-    <DialogFooter>
-      <TextButton onClick={saveAppDetails}>Save</TextButton>
-    </DialogFooter>
+          {/* FOOTER — CONSISTENT BUTTON */}
+          <DialogFooter className="pt-4 border-t border-border px-2">
+<IconTextButton onClick={form.handleSubmit(saveAppDetails)}>
+              <Save /> {isCalledfromEdit ? "Update" : "Save"}
+            </IconTextButton>
+          </DialogFooter>
 
-  </div>
-</DialogContent>
-
+        </DialogContent>
       </Dialog>
 
+      {/* APP LOGO MODAL */}
       <AppLogoComponent
         isAppLogoDialogOpen={appLogoModalOpen}
         onCloseAppLogoDialog={() => setAppLogoModalOpen(false)}

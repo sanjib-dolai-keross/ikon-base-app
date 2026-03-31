@@ -4,7 +4,7 @@ import { getAccessToken, getCurrentUserId } from "@/ikon/utils/actions/auth";
 import { loginLocal } from "../loginService";
 // for testing locally
 //const software_service_url = `http://localhost:8085/software`;
- const software_service_url = `${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}/platform/software`; // some issue in api
+const software_service_url = `${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}/platform/software`; // some issue in api
 
 // after microservices
 // const getLocalAccessToken = async () => {
@@ -20,9 +20,9 @@ export const createSoftware = async (softwareData?: any) => {
   if (softwareData) {
     reqBody = softwareData;
   }
-console.log("reqBody--", reqBody);
+  console.log("reqBody--", reqBody);
   let url = `${software_service_url}`;
- console.log(" create software url-------", url);
+  console.log(" create software url-------", url);
   try {
     const response = await apiRequest({
       url: url,
@@ -68,10 +68,10 @@ export const getAllSoftwares = async () => {
 };
 
 export const getSoftwareDetailsFromSoftwareId = async (softwareId: string) => {
-  console.log("inside get Software by id ");
+
 
   let url = `${software_service_url}/${softwareId}`;
-
+  console.log("inside get Software by id...................",url);
   try {
     const response = await apiRequest({
       method: "GET",
@@ -159,13 +159,12 @@ export const editSoftwareAccessibility = async (
 export const activateSoftware = async (softwareId: string) => {
   console.log("inside activate user");
   let url = `${software_service_url}/${softwareId}/activate`;
-console.log(" activate url", url);
+  console.log(" activate url", url);
   try {
     const response = await apiRequest({
       method: "PUT",
       url: url,
-      isAutorizationRequired: true, 
-
+      isAutorizationRequired: true,
     });
     console.log("activate response....", response);
     if (response?.status == "failure") {
@@ -173,7 +172,7 @@ console.log(" activate url", url);
     }
     return { status: "success", text: response };
   } catch (error) {
-      console.error("Activate Software Error:", error); 
+    console.error("Activate Software Error:", error);
     return {
       status: "failure",
       text:
@@ -208,7 +207,8 @@ export const deactivateSoftware = async (softwareId: string) => {
 
 export const getAvailableSoftwaresForAccount = async (accountId?: string) => {
   console.log("inside get All Softwares for account");
-  let url = `${software_service_url}/accessible/account`;
+  // let url = `${software_service_url}/accessible/account`;
+  let url = `${process.env.IKON_API_BASE_URL}/platform/software/accessible/account`;
   // const token = await getLocalAccessToken();
 
   try {
@@ -219,7 +219,8 @@ export const getAvailableSoftwaresForAccount = async (accountId?: string) => {
       //   Authorization: token,
       //   "Content-Type": "application/json",
       // },
-       isAutorizationRequired: true,
+      isAutorizationRequired: true,
+      nextTags: ["accessibleSoftwareForUser"],
     });
     if (response?.status == "failure") {
       throw new Error(response.message);
@@ -360,6 +361,7 @@ export const getAccessibleSoftwareForUser = async () => {
     if (response?.status == "failure") {
       throw new Error(response.message);
     }
+    console.log("getAccessibleSoftwareForUser response", response);
     return { status: "success", text: response };
   } catch (error) {
     return {
@@ -373,7 +375,7 @@ export const getAccessibleSoftwareForUser = async () => {
 export const updateAccessibleSoftwareForUser = async (softwareData) => {
   console.log("inside updateAccessibleSoftwareForUser");
 
-  let url = `${software_service_url}/accessible/user`;
+  let url = `${process.env.IKON_API_BASE_URL}/platform/software/accessible/user`;
 
   try {
     const response = await apiRequest({
@@ -381,6 +383,7 @@ export const updateAccessibleSoftwareForUser = async (softwareData) => {
       url: url,
       body: softwareData,
       isAutorizationRequired: true,
+      revalidateTags: ["accessibleSoftwareForUser"],
     });
     if (response?.status == "failure") {
       throw new Error(response.message);

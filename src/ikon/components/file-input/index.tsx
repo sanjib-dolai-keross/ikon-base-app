@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
-import { IconButtonWithTooltip } from "@/ikon/components/buttons";
+import { IconButtonWithTooltip } from "ikoncomponents";
 import { Upload } from "lucide-react";
-import { Input } from "@/shadcn/ui/input";
+import { Input } from "ikoncomponents";
 
 function FileInput({
   tooltipContent,
@@ -11,27 +11,37 @@ function FileInput({
   ...props
 }: any) {
   const inputRef = useRef<HTMLInputElement>(null);
+
   return (
-    <>
-      <div className="flex">
-        <Input type="file" className="hidden" {...props} ref={inputRef} />
-        <Input
-          className="rounded-e-none"
-          placeholder={fileNamePlaceholder}
-          onChange={onFileNameChange}
-          value={fileName}
-        />
-        <IconButtonWithTooltip
-          type="button"
-          tooltipContent={tooltipContent || "Browse File"}
-          onClick={() => inputRef?.current?.click()}
-          className="border-s-0 rounded-s-none"
-        >
-          <Upload />
-        </IconButtonWithTooltip>
-      </div>
-    </>
+    <div className="flex">
+      {/* hidden file input */}
+      <Input
+        type="file"
+        className="hidden"
+        {...props}
+        ref={inputRef}
+      />
+
+      {/* visible filename input */}
+      <Input
+        className="rounded-e-none"
+        placeholder={fileNamePlaceholder}
+        value={fileName ?? ""}
+        onChange={onFileNameChange}
+        readOnly={!onFileNameChange}   // ⭐ IMPORTANT
+      />
+
+      <IconButtonWithTooltip
+        type="button"
+        tooltipContent={tooltipContent || "Browse File"}
+        onClick={() => inputRef.current?.click()}
+        className="border-s-0 rounded-s-none"
+      >
+        <Upload />
+      </IconButtonWithTooltip>
+    </div>
   );
 }
+
 
 export default FileInput;

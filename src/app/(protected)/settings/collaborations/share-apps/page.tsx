@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useState, useTransition } from 'react'
 import { toast } from "sonner";
 import InviteAccountForm from './components/InviteAccountForm';
+import { DataTableCustomised } from '@/ikon/components/data-table-customised';
 
 const accountMap = {
     QWECVBNIOP: "0d13c21e-6c88-4c61-811f-ff9726960a73",
@@ -318,7 +319,7 @@ export default function ShareApps() {
         pageSizeArray: [10, 20, 30, 40, 50, 100],
         searching: true,
         filtering: true,
-        grouping: true,
+        grouping: false,
         actionMenu: {
             items:
                 activeInvitationType === "SentInvitations"
@@ -412,13 +413,12 @@ export default function ShareApps() {
 
 
     return (
-        <div className='py-4 space-y-4 w-full'>
-            Manage your invitations to other accounts
-            <div className='h-2'></div>
+  <div className="py-4 space-y-4 w-full h-[calc(100vh-100px)] flex flex-col">
+            <h1>Manage your invitations to other accounts</h1>
             {isLoading ? (
                 <LoadingSpinner />
             ) : (
-                <DataTable
+                <DataTableCustomised
                     key={activeInvitationType}
                     columns={columns}
                     data={requestData}

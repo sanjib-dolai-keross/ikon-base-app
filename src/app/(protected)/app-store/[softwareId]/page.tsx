@@ -34,11 +34,11 @@ export default function Page() {
   const searchParams = useSearchParams();
 
   const softwareId = params?.softwareId as string;
-  const appType = searchParams.get("type"); // ✅ now fully safe
+  const appType = searchParams.get("type"); //  now fully safe
 
   const [allApps, setAllApps] = useState<any[]>([]);
 
-  // ✅ Client-safe data loading
+  // Client-safe data loading
   useEffect(() => {
     AllAppData().then(setAllApps);
   }, []);

@@ -64,7 +64,7 @@ export default async function UsersSettings() {
 
 
     return (
-        <div className='py-4 space-y-4 w-full'>
+  <div className="w-full h-[calc(100vh-120px)] flex flex-col overflow-hidden">
             <h1>Add or edit users and assign them in your app</h1>
             <div className="grow overflow-hidden">
                 <UsersTable

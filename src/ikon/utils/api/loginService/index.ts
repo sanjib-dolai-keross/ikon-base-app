@@ -29,7 +29,7 @@ export const loginV2 = async (loginData: any) => {
 
   try {
     console.log("RequestURL: ------- " + url);
-    console.log("loginData: ", loginData);
+    // console.log("loginData: ", loginData);
 
     const response = await apiRequest({
       url,
@@ -37,7 +37,7 @@ export const loginV2 = async (loginData: any) => {
       body: loginData,
     });
 
-    console.log(response);
+    // console.log(response);
 
     if (response?.status == "failure") {
       throw new Error(response.message);
@@ -184,7 +184,7 @@ export const forgotPassword = async (forgetPasswordData: any) => {
       }
     });
 
-    console.log("response", response);
+    // console.log("response", response);
 
     if(response?.statusCode == 200){
 
@@ -224,7 +224,7 @@ export const resetPassword_ = async (resetPasswordData: any) => {
       }
     });
 
-    console.log("response", response);
+    // console.log("response", response);
 
     if(response?.statusCode == 200){
 
@@ -263,7 +263,7 @@ export const loginLocal = async () => {
 
   try {
     console.log("RequestURL: ------- " + url);
-    console.log("loginData: ", loginData);
+    // console.log("loginData: ", loginData);
     const response = await apiRequest({
       url: url,
       method: "POST",
@@ -340,11 +340,11 @@ export const switchToAccount = async (targetAccountId: string) => {
 
     redirect: "follow" as RequestRedirect,
   };
-  console.log(reqBody);
+  // console.log(reqBody);
   try {
     const response = await fetch(url, reqBody);
-    console.log("---------------response------------------");
-    console.log(response);
+    // console.log("---------------response------------------");
+    // console.log(response);
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
@@ -452,6 +452,7 @@ export const getLoggedInUserProfile =
     const userId = await getCurrentUserId();
     const res = await getUserDetailsFromUserId(userId);
     if (res.status == "success") {
+      console.log("USER DETAILS RES TEXT:", res.text);
       return res.text;
     } else {
       return [];
@@ -469,6 +470,7 @@ export const getLoggedInUserProfileDetails = async () => {
   const userId = await getCurrentUserId();
   const res = await getUserDetailsFromUserId(userId);
   if (res.status == "success") {
+    console.log("USER DETAILS RES TEXT:", res.text);
     return res.text;
   } else {
     return [];

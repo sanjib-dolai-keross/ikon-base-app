@@ -254,6 +254,7 @@ export const DataTableCustomised = (
         setIsMount(true);
       }
       if (extraParams?.defaultGroups) {
+        // console.log("setting default groups.........................",extraParams);
         table.setGrouping(extraParams?.defaultGroups);
       }
     }, []);
@@ -296,10 +297,10 @@ export const DataTableCustomised = (
                     ))}
                 </div>
               )}
-              <div className="flex-grow overflow-hidden">
-                <Table className="border-t whitespace-nowrap bg-card-new">
+<div className="flex-grow min-h-0 flex flex-col">
+  <Table className="w-full table-fixed bg-card-new">
                   {(extraParams?.header == undefined || extraParams.header) && (
-                    <TableHeader className="sticky top-0 z-10 border-t bg-card-new">
+                    <TableHeader className="sticky top-0 z-10 border-t bg-background">
                       {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id} className={cx("")}>
                           {headerGroup.headers.map((header) => {
@@ -394,92 +395,7 @@ export const DataTableCustomised = (
                     </TableHeader>
                   )}
 
-                  {/* <TableBody>
-                    {table.getRowModel().rows.map((row) => {
-                      const isGrouped = row.getIsGrouped();
-                      const isExpanded = row.getIsExpanded();
-
-                      return (
-                        <React.Fragment key={row.id}>
-                          <TableRow>
-                            {row.getVisibleCells().map((cell) => {
-                              if (cell.column.getIndex() < row.depth)
-                                return null;
-
-                              return (
-                                <TableCell
-                                  key={cell.id}
-                                  colSpan={
-                                    cell.column.getIndex() === row.depth
-                                      ? row.depth + 1
-                                      : undefined
-                                  }
-                                  className={
-                                    cell.column.getIndex() === row.depth
-                                      ? "w-36"
-                                      : ""
-                                  }
-                                >
-                                  {cell.getIsGrouped() ? (
-                                    <Button
-                                      variant="link"
-                                      onClick={row.getToggleExpandedHandler()}
-                                      className={`text-right text-foreground`}
-                                      style={{
-                                        marginLeft: row.depth + "rem",
-                                      }}
-                                    >
-                                      {row.getIsExpanded() ? (
-                                        <ChevronDown />
-                                      ) : (
-                                        <ChevronRight />
-                                      )}{" "}
-                                      {flexRender(
-                                        cell.column.columnDef.cell,
-                                        cell.getContext()
-                                      )}{" "}
-                                      ({row.subRows.length})
-                                    </Button>
-                                  ) : cell.getIsAggregated() ? (
-                                    flexRender(
-                                      cell.column.columnDef.aggregatedCell ??
-                                        cell.column.columnDef.cell,
-                                      cell.getContext()
-                                    )
-                                  ) : (
-                                    flexRender(
-                                      cell.column.columnDef.cell,
-                                      cell.getContext()
-                                    )
-                                  )}
-                                </TableCell>
-                              );
-                            })}
-                          </TableRow>
-
-                          {isGrouped &&
-                            isExpanded &&
-                            extraParams?.customInnerRendererFn && (
-                              <>
-                                {extraParams
-                                  .customInnerRendererFn(row, columns)
-                                  ?.map((item, idx) => (
-                                    <TableRow key={idx} className="bg-muted">
-                                      {columns.map((col, i) => (
-                                        <TableCell key={i}>
-                                          {typeof col.accessorKey === "string"
-                                            ? item[col.accessorKey]
-                                            : "n/a"}
-                                        </TableCell>
-                                      ))}
-                                    </TableRow>
-                                  ))}
-                              </>
-                            )}
-                        </React.Fragment>
-                      );
-                    })}
-                  </TableBody> */}
+               
                   <TableBody>
                     {table.getGroupedRowModel().rows.map((row) => {
                       const isGrouped = row.getIsGrouped();
@@ -553,17 +469,14 @@ export const DataTableCustomised = (
                             isExpanded &&
                             (hasCustomRenderer ? (
                               <>
-                                {customData?.map((item, idx) => (
-                                  <TableRow key={idx} className="bg-muted">
-                                    {columns.map((col, i) => (
-                                      <TableCell key={i}>
-                                        {typeof col.accessorKey === "string"
-                                          ? item[col.accessorKey]
-                                          : "n/a"}
-                                      </TableCell>
-                                    ))}
-                                  </TableRow>
-                                ))}
+                            {customData?.map((item, idx) => (
+  <TableRow key={idx} className="bg-muted">
+    <TableCell colSpan={columns.length}>
+      {item.__renderer}
+    </TableCell>
+  </TableRow>
+))}
+
                               </>
                             ) : (
                               <></>
@@ -618,3 +531,12 @@ export const DataTableCustomised = (
     );
   }
 );
+
+
+/*
+DataTable clarification
+
+Is it possible in our current DataTable to keep the header and footer fixed and make only the table body scroll, without scrolling the whole table?
+
+If this is not supported, I suggest we push the customized DataTableCustomised into the ikon-components package (available in devtools).
+*/

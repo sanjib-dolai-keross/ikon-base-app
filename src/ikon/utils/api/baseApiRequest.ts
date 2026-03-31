@@ -64,7 +64,7 @@ export const apiRequest = async ({
       credentials: "include",
     };
 
-    console.log("---- API Request:", url, requestObj);
+    // console.log("---- API Request:", url, requestObj);
 
     let response = await fetch(url, requestObj);
 
@@ -90,7 +90,7 @@ export const apiRequest = async ({
         redirect("/login.html");
       }
     }
-
+console.log("API RESPONSE STATUS:", response);
   if (!response.ok) {
   const errorText = await response.text();
   let errorData;

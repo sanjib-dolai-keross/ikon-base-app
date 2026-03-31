@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
  const api ="https://holocron.keross.com/api";
 // const api = "https://ikoncloud-dev.keross.com/ikon-api";
-const urlPrefix = "/ikon-portal/apps";
+const urlPrefix = "/ikon-portal";
 
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get("sessionExpired") === "true") {
@@ -210,7 +210,7 @@ const urlPrefix = "/ikon-portal/apps";
             if (result.defaultApp) {
               window.location.href = result.defaultApp;
             } else {
-              window.location.href = "/ikon-portal/apps/home/";
+              window.location.href = "/ikon-portal/home/";
             }
           }, 1500);
         }
@@ -246,7 +246,7 @@ const urlPrefix = "/ikon-portal/apps";
           if (result.defaultApp) {
             window.location.href = result.defaultApp;
           } else {
-            window.location.href = "/ikon-portal/apps/home/";
+            window.location.href = "/ikon-portal/home/";
           }
         }, 1500);
       }else{
@@ -482,3 +482,45 @@ function resetSignupForm() {
 //     }
 //   });
 // });
+ const forgotPasswordModal = document.getElementById("forgotPasswordModal");
+  const openForgotBtn = document.getElementById("openForgotPassordModalBtn");
+
+  function closeForgotPassword() {
+    forgotPasswordModal.classList.add("hidden");
+  }
+
+  openForgotBtn?.addEventListener("click", () => {
+    forgotPasswordModal.classList.remove("hidden");
+    forgotPasswordModal.classList.add("flex");
+  });
+
+  // Close on backdrop click
+  forgotPasswordModal?.addEventListener("click", (e) => {
+    if (e.target === forgotPasswordModal) {
+      closeForgotPassword();
+    }
+  });
+  const signupModal = document.getElementById("signupModal");
+  const openSignupBtn = document.getElementById("showSignupBtn");
+
+  function openSignup() {
+    signupModal.classList.remove("hidden");
+    signupModal.classList.add("flex");
+  }
+
+  function closeSignup() {
+    signupModal.classList.add("hidden");
+    signupModal.classList.remove("flex");
+  }
+
+  openSignupBtn?.addEventListener("click", openSignup);
+
+  // Close when clicking backdrop
+  signupModal?.addEventListener("click", (e) => {
+    if (e.target === signupModal) {
+      closeSignup();
+    }
+  });
+
+
+  

@@ -1,5 +1,6 @@
 'use client'
 
+import { DataTableCustomised } from '@/ikon/components/data-table-customised';
 import { getActiveAccountId } from '@/ikon/utils/actions/account';
 import { getCurrentUserId } from '@/ikon/utils/actions/auth';
 import { isUserInGroups } from '@/ikon/utils/actions/common/accessControl';
@@ -181,19 +182,33 @@ export default function UserInvitations() {
         openDialog({
             title: "",
             // icon:List,
-            description: (
-                <>
-                    <Label className="m-2">
-                        Enter the Login Id of User You want to invite to your account.
-                    </Label>
-                    <Input
+            // description: (
+            //     <>
+            //         <Label className="m-2">
+            //             Enter the Login Id of User You want to invite to your account.
+            //         </Label>
+            //         <Input
+            //             id="userLogin"
+            //             type="text"
+            //             placeholder="Enter User Login"
+            //             className="m-2"
+            //         />
+            //     </>
+            // ),
+             description: (
+                    <span className="block w-full px-4 pt-2 text-center">
+                      <Label htmlFor="userLogin" className="text-center block">
+                         Enter the Login Id of User You want to invite to your account.
+                      </Label>
+            
+                      <Input
                         id="userLogin"
                         type="text"
                         placeholder="Enter User Login"
-                        className="m-2"
-                    />
-                </>
-            ),
+                        className="block w-full mt-3"
+                      />
+                    </span>
+                  ),
             confirmText: "Yes",
             cancelText: "No",
             onConfirm: () => {
@@ -201,7 +216,10 @@ export default function UserInvitations() {
                     "userLogin"
                 ) as HTMLInputElement;
                 const userLogin = inputElement?.value;
-
+ if (!userLogin) {
+          toast.error("User login is required");
+          return; // stop here, do not create
+        }
                 if (userLogin) {
                     onConfirmInvite(userLogin);
                 } else {
@@ -212,24 +230,24 @@ export default function UserInvitations() {
     };
 
     const onConfirmInvite = async (userLogin: string) => {
-        const message = await inviteUserToAccount(userLogin);
-        if (message?.status == "success") {
-            toast.success("Invitation Request Sent");
-            startTransition(() => {
-                router.refresh();
-            });
-            await revalidateData({
-                paths: ["/setting/subscription"],
-                tags: [
-                    "allPendingRequestsForSoftwareManager",
-                    "allPendingRequestsForClientAdmin",
-                ],
-            });
-            await getSubcriptionRequestData();
-        } else {
-            toast.error("There was an error in sending the request");
-        }
-    };
+  const resp = await inviteUserToAccount(userLogin);
+
+  if (resp.status === "success") {
+    toast.success("Invitation Request Sent");
+    router.refresh();
+    return;
+  }
+
+  // Error case:
+  const msg = resp.message || "Unknown error";
+
+  if (msg.includes("not exists")) {
+    toast.error(`User "${userLogin}" does not exist`);
+  } else {
+    toast.error(msg);
+  }
+};
+
 
     const columns =
         activeDataType === "MyInvitations"
@@ -315,7 +333,7 @@ export default function UserInvitations() {
         pageSizeArray: [10, 20, 30, 40, 50, 100],
         searching: true,
         filtering: true,
-        grouping: true,
+        grouping: false,
         actionMenu: {
             className: "text-end",
             items:
@@ -420,13 +438,12 @@ export default function UserInvitations() {
 
 
     return (
-        <div className='py-4 space-y-4 w-full'>
-            Manage your invitations to other accounts
-            <div className='h-2'></div>
+<div className="py-4 space-y-4 w-full h-[calc(100vh-100px)] flex flex-col">
+    <h1>Manage your invitations to other accounts</h1>
             {isLoading ? (
                 <LoadingSpinner />
             ) : (
-                <DataTable
+                <DataTableCustomised
                     key={activeDataType}
                     columns={columns}
                     data={invitataionData}

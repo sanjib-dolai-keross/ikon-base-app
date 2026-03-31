@@ -1,5 +1,6 @@
 'use client'
 
+import { DataTableCustomised } from '@/ikon/components/data-table-customised';
 import { getActiveAccountId } from '@/ikon/utils/actions/account';
 import { isPlatformAccount, isUserInGroups } from '@/ikon/utils/actions/common/accessControl';
 import { approveSoftwareRequestByClientAdmin, approveSoftwareRequestByPlatformOwner, getAllPendingAppRequestsForClientAdmin, getAllPendingAppRequestsForPlatformOwner, rejectSoftwareRequestByClientAdmin, rejectSoftwareRequestByPlatformOwner } from '@/ikon/utils/api/softwareService';
@@ -202,7 +203,7 @@ export default function AppRequest() {
         pageSizeArray: [10, 20, 30, 40, 50, 100],
         searching: true,
         filtering: true,
-        grouping: true,
+        grouping: false,
         actionMenu: {
             items: [
                 {
@@ -254,12 +255,12 @@ export default function AppRequest() {
     };
 
     return (
-        <div className='py-4 space-y-4 w-full'>
+<div className="py-4 space-y-4 w-full h-[calc(100vh-100px)] flex flex-col">
             <h1>Manage your app requests</h1>
             {isLoading ? (
                 <LoadingSpinner />
             ) : (
-                <DataTable
+                <DataTableCustomised
                     columns={columns}
                     data={requestData}
                     extraParams={extraParams}

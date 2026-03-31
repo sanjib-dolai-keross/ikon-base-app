@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { UserDetailsForm } from "./schema";
+import { CreateUserSchema, EditUserSchema, UserDetailsForm } from "./schema";
 import z from "zod";
 import { editUser, saveUser } from "@/ikon/utils/api/userService";
 import { revalidateData } from "@/ikon/utils/actions/common/revalidate";
@@ -19,14 +19,16 @@ import {
   DialogHeader,
   DialogTitle,
   Form,
+  FormField,
   FormInput,
+  IconTextButton,
   Label,
   LoadingSpinner,
   MultiCombobox,
   PasswordStrengthMeter,
   TextButton,
 } from "ikoncomponents";
-import { Eye, EyeOff, KeyRound } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Save } from "lucide-react";
 
 const platformRoleList = [
   {
@@ -72,96 +74,137 @@ export default function UsersFormRoleModal({
   const [currentUserId, setCurrentUserId] = useState<string>("");
   const [showPassword, setShowPassword] = useState(false);
   const [randomPassword, setRandomPassword] = useState("");
-  const [platformRoles, setPlatformRoles] = useState<string[]>([]);
+  // const [platformRoles, setPlatformRoles] = useState<string[]>([]);
 
-  const form = useForm<z.infer<typeof UserDetailsForm>>({
-    resolver: zodResolver(UserDetailsForm),
-    defaultValues: {
-      USER_NAME: "",
-      USER_EMAIL: "",
-      USER_LOGIN: "",
-      USER_PHONE: "",
-      USER_DESIGNATION: "",
-      USER_PASSWORD: "",
-      confirmPassword: "",
-    },
-  });
+  const isEdit = Boolean(currentUserId);
+
+const form = useForm({
+  resolver: zodResolver(isEdit ? EditUserSchema : CreateUserSchema),
+  defaultValues: {
+    USER_NAME: "",
+    USER_EMAIL: "",
+    USER_LOGIN: "",
+    USER_PHONE: "",
+    USER_DESIGNATION: "",
+    USER_PASSWORD: "",
+    confirmPassword: "",
+    platformRoles: [],
+  },
+});
+
 
   const { getValues } = form;
 
-useEffect(() => {
+  useEffect(() => {
     console.log("FULL EDIT USER DETAILS RESPONSE:", editUserDetails);
-  console.log("ROLES RECEIVED FROM BACKEND:", editUserDetails?.platformRoles);
-  form.reset({
-    USER_NAME: editUserDetails?.userName || "",
-    USER_EMAIL: editUserDetails?.userEmail || "",
-    USER_LOGIN: editUserDetails?.userLogin || "",
-    USER_PHONE: editUserDetails?.userPhone || "",
-    USER_DESIGNATION: editUserDetails?.userDesignation || "",
-    USER_PASSWORD: randomPassword || "",
-    confirmPassword: randomPassword || "",
-    DATE_OF_BIRTH: editUserDetails?.dateOfBirth
-  ? editUserDetails.dateOfBirth.split("T")[0]
-  : "",
+    console.log(
+      "ROLES RECEIVED FROM BACKEND:",
+      editUserDetails?.platformRoleIds
+    );
+    if (!open) return;
 
-    USER_DESCRIPTION: editUserDetails?.userDescription || "",
-  });
+    if (editUserDetails) {
+      form.reset({
+              mode: "edit",
 
-  // Set userId
-  setCurrentUserId(editUserDetails?.userId || "");
+        USER_NAME: editUserDetails?.userName || "",
+        USER_EMAIL: editUserDetails?.userEmail || "",
+        USER_LOGIN: editUserDetails?.userLogin || "",
+        USER_PHONE: editUserDetails?.userPhone || "",
+        USER_DESIGNATION: editUserDetails?.userDesignation || "",
+        USER_PASSWORD: "",
+        confirmPassword: "",
+        DATE_OF_BIRTH: editUserDetails?.dateOfBirth
+          ? editUserDetails.dateOfBirth.split("T")[0]
+          : "",
+        USER_DESCRIPTION: editUserDetails?.userDescription || "",
+        platformRoles: editUserDetails?.platformRoleIds ?? [],
+      });
+    } else {
+      // CREATE USER
+      form.reset({
 
-  // ⭐⭐⭐ FIX: Pre-fill roles when editing
-  if (editUserDetails?.platformRoles?.length) {
-    setPlatformRoles(editUserDetails.platformRoles);
-  } else {
-    setPlatformRoles([]);
-  }
-}, [editUserDetails, randomPassword, form]);
+        USER_NAME: "",
+        USER_EMAIL: "",
+        USER_LOGIN: "",
+        USER_PHONE: "",
+        USER_DESIGNATION: "",
+        USER_PASSWORD: "",
+        confirmPassword: "",
+        platformRoles: [],
+      });
+    }
+
+    //setPlatformRoles(editUserDetails?.platformRoleIds || []);
+    // Set userId
+    setCurrentUserId(editUserDetails?.userId || "");
+
+    //  FIX: Pre-fill roles when editing
+    //   if (editUserDetails?.platformRoleIds?.length) {
+    //     const normalizedRoles = editUserDetails.platformRoleIds
+    //       .map((role: any) => {
+    //         if (typeof role === "string") return role; // already roleId
+    //         if (role.roleId) return role.roleId; // object → roleId
+    //         return null;
+    //       })
+    //       .filter(Boolean);
+
+    //     setPlatformRoles(normalizedRoles);
+    //   } else {
+    //     setPlatformRoles([]);
+    //   }
+  }, [open, editUserDetails, form]);
 
   function setRandomPasswordForUser() {
     const length = 20;
     const charset =
       "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     const specialChars = "@#$";
-    let retVal = "";
-    retVal += specialChars.charAt(
+
+    let password = specialChars.charAt(
       Math.floor(Math.random() * specialChars.length)
     );
-    for (let i = 1, n = charset.length; i < length; ++i) {
-      retVal += charset.charAt(Math.floor(Math.random() * n));
+
+    for (let i = 1; i < length; i++) {
+      password += charset.charAt(Math.floor(Math.random() * charset.length));
     }
-    retVal =
+
+    password =
       charset.charAt(Math.floor(Math.random() * charset.length)) +
-      retVal
+      password
         .split("")
         .sort(() => 0.5 - Math.random())
         .join("");
-    setRandomPassword(retVal);
+
+    //  ONLY update password fields
+    form.setValue("USER_PASSWORD", password, { shouldDirty: true, shouldValidate: true });
+    form.setValue("confirmPassword", password, { shouldDirty: true, shouldValidate: true });
+
+    setRandomPassword(password);
   }
 
-  const handlePlatformRolesChange = (value: string[]) => {
-    setPlatformRoles(value);
-  };
+  // const handlePlatformRolesChange = (value: string[]) => {
+  //   setPlatformRoles(value);
+  // };
+  // console.log("UI platformRoles state:", platformRoles);
 
   async function saveUserInfo(data: z.infer<typeof UserDetailsForm>) {
     try {
       if (currentUserId.length > 0) {
-        
         // edit existing user
-    const message = await editUser( currentUserId,{
-  userName: data.USER_NAME,
-  userPhone: data.USER_PHONE,
-  userEmail: data.USER_EMAIL,
+        const message = await editUser(currentUserId, {
+          userName: data.USER_NAME,
+          userPhone: data.USER_PHONE,
+          userEmail: data.USER_EMAIL,
 
-  userDescription: data?.USER_DESCRIPTION || "",
-  userDesignation: data?.USER_DESIGNATION || "",
-  dateOfBirth: data?.DATE_OF_BIRTH || null,
+          userDescription: data?.USER_DESCRIPTION || "",
+          userDesignation: data?.USER_DESIGNATION || "",
+          dateOfBirth: data?.DATE_OF_BIRTH || null,
 
-  userProfileImage: "",
+          userProfileImage: "",
 
-  platformRoles: platformRoles,
-});
-
+          platformRoles: data.platformRoles,
+        });
 
         if (message?.status == "success") {
           toast.success("User edited for '" + data.USER_NAME + "'");
@@ -190,12 +233,12 @@ useEffect(() => {
         const message = await saveUser({
           userName: data.USER_NAME,
           userLogin: data.USER_LOGIN,
-          password: data.confirmPassword,
+          password: data.USER_PASSWORD,
           userPhone: data.USER_PHONE,
           userEmail: data.USER_EMAIL,
           userType: "Human",
           accountId: accountId,
-          platformRoles: platformRoles,
+          platformRoles: data.platformRoles,
           userDesignation: data?.USER_DESIGNATION,
           active: true,
           userProfileImage: "",
@@ -227,26 +270,27 @@ useEffect(() => {
       console.error(error);
     }
   }
+useEffect(() => {
+  console.log("FORM ERRORS:", form.formState.errors);
+}, [form.formState.errors]);
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        className="max-w-3xl w-full max-h-[85vh] flex flex-col rounded-xl p-6 space-y-4"
+        className="max-w-3xl w-full max-h-[85vh] flex flex-col rounded-xl p-6 space-y-4 bg-background"
         onInteractOutside={(event) => {
           event.preventDefault();
         }}
       >
- <DialogHeader className="flex items-center justify-center">
-  <DialogTitle className="text-center text-xl font-bold tracking-wide">
-    {currentUserId ? "Edit User Details" : "User Details"}
-  </DialogTitle>
-</DialogHeader>
-
-
-
+        <DialogHeader className="text-center pt-3">
+          <DialogTitle className="text-center">
+            {currentUserId ? "Edit User Details" : "User Details"}
+          </DialogTitle>
+        </DialogHeader>
 
         {/* Scrollable content area */}
-<div className="flex-1 overflow-y-auto px-4 space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 space-y-6">
           {membershipLoading ? (
             <div className="flex h-full items-center justify-center p-4">
               <LoadingSpinner size={60} />
@@ -287,92 +331,131 @@ useEffect(() => {
                     placeholder={"Enter User Phone"}
                   />
 
-                  <FormInput
-  type="date"
-  formControl={form.control}
-  name="DATE_OF_BIRTH"
-  label="Date of Birth"
-  placeholder="Select date"
-/>
+                  {/* <FormInput
+                    type="date"
+                    formControl={form.control}
+                    name="DATE_OF_BIRTH"
+                    label="Date of Birth"
+                    placeholder="Select date"
+                  /> */}
 
-<FormInput
-  formControl={form.control}
-  name="USER_DESCRIPTION"
-  label="User Description"
-  placeholder="Enter user description"
-/>
-
+                  {/* <FormInput
+                    formControl={form.control}
+                    name="USER_DESCRIPTION"
+                    label="User Description"
+                    placeholder="Enter user description"
+                  /> */}
 
                   {/* Roles */}
                   <div className="space-y-2 col-span-full">
                     <Label className="block text-sm font-medium">
                       Select Roles For User *
                     </Label>
-                    <MultiCombobox
-                      placeholder="Select Roles"
-                      items={platformRoleList.map((role) => ({
-                        value: role.roleId,
-                        label: role.roleName,
-                      }))}
-                        value={platformRoles}  
-                      onValueChange={handlePlatformRolesChange}
+
+                    <FormField
+                      control={form.control}
+                      name="platformRoles"
+                      rules={{
+                        validate: (value) =>
+                          (value && value.length > 0) ||
+                          "Please select at least one role",
+                      }}
+                      render={({ field }) => (
+                        <>
+                          <MultiCombobox
+                            key={currentUserId || "create"}
+                            placeholder="Select Roles"
+                            defaultValue={field.value ?? []}
+                            items={platformRoleList.map((role) => ({
+                              value: role.roleId,
+                              label: role.roleName,
+                            }))}
+                            onValueChange={field.onChange}
+                          />
+
+                          {/* Error message */}
+                          {form.formState.errors.platformRoles && (
+                            <p className="text-sm text-destructive">
+                              {form.formState.errors.platformRoles.message}
+                            </p>
+                          )}
+                        </>
+                      )}
                     />
                   </div>
                 </div>
 
                 {/* Password section */}
-                <div className="grid grid-cols-1 md:grid-cols-[2fr_auto_auto] gap-3 items-end">
-                  <FormInput
-                    type={showPassword ? "text" : "password"}
-                    formControl={form.control}
-                    name={"USER_PASSWORD"}
-                    label={"User Password *"}
-                    placeholder={"Enter Password"}
-                    formDescription="* Please keep password blank if you would like to preserve old password."
-                    extraFormComponent={(value) => (
-                      <PasswordStrengthMeter value={value || ""} />
-                    )}
-                    autoComplete="new-password"
-                  />
-                  <Button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="md:mb-2"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? <Eye /> : <EyeOff />}
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={setRandomPasswordForUser}
-                    className="md:mb-2"
-                    aria-label="Generate random password"
-                  >
-                    <KeyRound />
-                  </Button>
-                </div>
+                {/* PASSWORD INPUT WITH ICONS INSIDE */}
+                {!currentUserId && (
+                  <>
+                    {/* Password field */}
+                    <div className="relative w-full">
+                      <FormInput
+                        type={showPassword ? "text" : "password"}
+                        formControl={form.control}
+                        name="USER_PASSWORD"
+                        label="User Password *"
+                        placeholder="Enter Password"
+                        extraFormComponent={(value) => (
+                          <PasswordStrengthMeter value={value || ""} />
+                        )}
+                        autoComplete="new-password"
+                        className="pr-20"
+                      />
 
-                <FormInput
-                  type={showPassword ? "text" : "password"}
-                  formControl={form.control}
-                  name={"confirmPassword"}
-                  label={"Confirm Password *"}
-                  placeholder={"Enter Confirm Password"}
-                  autoComplete="new-password"
-                />
+                      {/* Show / Hide */}
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute top-9 right-10 text-muted-foreground hover:text-foreground"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+
+                      {/* Generate */}
+                      <button
+                        type="button"
+                        onClick={setRandomPasswordForUser}
+                        className="absolute top-9 right-3 text-muted-foreground hover:text-foreground"
+                      >
+                        <KeyRound className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    {/* Confirm password */}
+                    <FormInput
+                      type={showPassword ? "text" : "password"}
+                      formControl={form.control}
+                      name="confirmPassword"
+                      label="Confirm Password *"
+                      placeholder="Enter Confirm Password"
+                      autoComplete="new-password"
+                    />
+                  </>
+                )}
               </form>
             </Form>
           )}
         </div>
 
         {/* Fixed footer with Save/Update button */}
-        <DialogFooter className="flex justify-end pt-2 border-t border-border">
-          <TextButton
-            className="mt-2"
-            onClick={form.handleSubmit(saveUserInfo)}
-          >
-            {currentUserId ? "Update" : "Save"}
-          </TextButton>
+        <DialogFooter className="flex justify-end pt-4 px-2 border-t border-border">
+          <IconTextButton onClick={form.handleSubmit(saveUserInfo)}>
+            {currentUserId ? (
+              <>
+                <Save /> Update
+              </>
+            ) : (
+              <>
+                <Save /> Save
+              </>
+            )}
+          </IconTextButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

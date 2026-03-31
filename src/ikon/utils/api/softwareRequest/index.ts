@@ -10,28 +10,47 @@ const software_subscription_service_url = `${process.env.IKON_API_BASE_URL}/plat
 
 // not tested
 export const requestForTrial = async (softwareId: string) => {
-  console.log("inside requestForTrial");
-
   try {
     const url = `${software_request_service_url}/trial/${softwareId}`;
 
     const response = await apiRequest({
-      url: url,
+      url,
       method: "POST",
       isAutorizationRequired: true,
     });
-    if (response?.status == "failure") {
-      throw new Error(response.message);
+
+    // backend explicitly says failure
+    if (response?.status === "failure") {
+      return {
+        status: "failure",
+        message: response.message || "Trial request failed",
+      };
     }
-    return { status: "success", text: response };
-  } catch (error) {
+
+    // backend sends 208 / already exists etc
+    if (response?.httpStatus === 208) {
+      return {
+        status: "failure",
+        message: response.message || "Trial already used",
+      };
+    }
+
     return {
-      status: "faliure",
-      text:
-        error instanceof Error ? error.message : "An unknown error occurred",
+      status: "success",
+      message: response.message || "Trial activated successfully",
+      data: response,
+    };
+  } catch (error: any) {
+    return {
+      status: "failure",
+      message:
+        error?.response?.data?.message ||
+        error?.message ||
+        "Trial request failed",
     };
   }
 };
+
 
 export const requestForExpiryExtension = async (softwareId: string) => {
   console.log("inside requestForExpiryExtension");
@@ -498,63 +517,78 @@ export const approvalFromSoftwareManagerForSubscription = async (
 
 // tested
 export const requestForFinalSubscription = async (softwareId: string) => {
-  console.log("inside requestForFinalSubscription");
-
-  const reqBody = {
-    suggestedDate: null,
-    accountId: await getActiveAccountId(),
-    userId: await getCurrentUserId(),
-  };
-  console.log("reqBody--", reqBody);
   try {
+    const reqBody = {
+      suggestedDate: null,
+      accountId: await getActiveAccountId(),
+      userId: await getCurrentUserId(),
+    };
+
     const url = `${software_request_service_url}/subscription/${softwareId}`;
-    console.log("url--", url);
+
     const response = await apiRequest({
-      url: url,
+      url,
       method: "POST",
       body: reqBody,
       isAutorizationRequired: true,
     });
-    console.log("response from requestForFinalSubscription", response);
-    if (response?.status == "failure") {
-      throw new Error(response.message);
+
+    if (response?.status === "failure") {
+      return {
+        status: "failure",
+        message: response.message || "Subscription failed",
+      };
     }
 
-    return { status: "success", text: response };
-  } catch (error) {
     return {
-      status: "faliure",
-      text:
-        error instanceof Error ? error.message : "An unknown error occurred",
+      status: "success",
+      message: response.message || "Subscription request sent successfully",
+      data: response,
+    };
+  } catch (error: any) {
+    return {
+      status: "failure",
+      message:
+        error?.response?.data?.message ||
+        error?.message ||
+        "Subscription request failed",
     };
   }
 };
-export const unsubscribeSoftware = async (softwareId: string) => {
-  console.log("inside unsubscribeSoftware");
 
+export const unsubscribeSoftware = async (softwareId: string) => {
   try {
     const url = `${software_subscription_service_url}/${softwareId}/unsubscribe`;
-    console.log(" unsubscribe url-------", url);
-    const response = await apiRequest({
-      url: url,
-      method: "POST",
 
+    const response = await apiRequest({
+      url,
+      method: "POST",
       isAutorizationRequired: true,
     });
-    console.log("response from unsubscribeSoftware", response);
-    if (response?.status == "failure") {
-      throw new Error(response.message);
+
+    if (response?.status === "failure") {
+      return {
+        status: "failure",
+        message: response.message || "Unsubscribe failed",
+      };
     }
 
-    return { status: "success", text: response };
-  } catch (error) {
     return {
-      status: "faliure",
-      text:
-        error instanceof Error ? error.message : "An unknown error occurred",
+      status: "success",
+      message: response.message || "Unsubscribed successfully",
+      data: response,
+    };
+  } catch (error: any) {
+    return {
+      status: "failure",
+      message:
+        error?.response?.data?.message ||
+        error?.message ||
+        "Unsubscribe failed",
     };
   }
 };
+
 
 export const getAllPendingRequestsForClientAdmin = async () => {
   console.log("inside getAllPendingRequestsForClientAdmin --");

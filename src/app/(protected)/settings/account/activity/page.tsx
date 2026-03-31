@@ -3,6 +3,7 @@
 import { Button, DataTable, Dialog, DialogContent, DialogHeader, DialogTitle, DTColumnsProps, DTExtraParamsProps, LoadingSpinner, ScrollArea, ToggleGroup, ToggleGroupItem } from 'ikoncomponents';
 import React, { useEffect, useState } from 'react'
 import { getAccountActivity, getAccountBillingActivity } from "@/ikon/utils/api/loggerService";
+import { DataTableCustomised } from "@/ikon/components/data-table-customised";
 
 
 const demoData = [
@@ -166,6 +167,7 @@ export default function AccountActivity() {
 
             ],
         },
+        
         extraTools: [
             <span key={"fromDate"} className='flex justify-center items-center'>
                 From
@@ -191,6 +193,7 @@ export default function AccountActivity() {
                 onClick={handleFetch}
                 className=""
                 variant={"outline"}
+                
             >
                 View Activity
             </Button></>,
@@ -225,9 +228,9 @@ export default function AccountActivity() {
 
 
     return (
-        <div className='py-4 space-y-4 w-full'>
+<div className="py-4 space-y-4 w-full h-[calc(100vh-100px)] flex flex-col">
             <h1>Check out all your account activities at one place</h1>
-            <DataTable data={tableData} columns={appColumns} extraParams={extraParams}></DataTable>
+            <DataTableCustomised data={tableData} columns={appColumns} extraParams={extraParams}></DataTableCustomised>
             <Dialog open={openMetaData} onOpenChange={setOpenMetaData}>
                 <DialogContent className="w-full">
                     <DialogHeader>

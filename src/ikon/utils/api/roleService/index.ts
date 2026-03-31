@@ -1,18 +1,26 @@
 "use server";
 import ikonBaseApi from "@/ikon/utils/api/ikonBaseApi";
 import { getAllRoleForSoftwaresV2Props } from "@/ikon/utils/api/roleService/type";
+import { apiRequest } from "../baseApiRequest";
 
 export const getAllRoleForSoftwaresV2 = async ({
   softwareIds,
+  repoName,
+  softwareVersion,
 }: {
   softwareIds: string[];
+  repoName?: string;
+  softwareVersion?: string;
 }): Promise<getAllRoleForSoftwaresV2Props> => {
-  const result = await ikonBaseApi({
-    service: "roleService",
-    operation: "getAllRoleForSoftwares",
-    arguments_: [softwareIds],
-  });
-  return result.data;
+   let url = `${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}/${repoName}/v${softwareVersion}/role/active`;
+  // let url = `${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}/digital-signature/v${softwareVersion}/role/active?`;
+  // console.log("Constructed URL in getAllRoleForSoftwares:", url);
+  const result = await apiRequest({ 
+        method: "GET",
+        url: url,
+        isAutorizationRequired: true,
+      });
+  return result;
 };
 
 export const getGroupForRole = async ({

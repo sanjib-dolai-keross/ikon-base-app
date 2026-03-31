@@ -6,17 +6,16 @@ import {
   DialogTitle,
   DialogHeader,
   DialogFooter,
-} from "ikoncomponents";
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Input,
+  Label,
+  IconTextButton
 } from "ikoncomponents";
-import { Input } from "ikoncomponents";
-import { Label } from "ikoncomponents";
-import { IconTextButton } from "ikoncomponents";
+
 import { UserPlus } from "lucide-react";
 import { getActiveAccountId } from "@/ikon/utils/actions/account";
 import { getAvailableSoftwaresForAccount } from "@/ikon/utils/api/softwareService";
@@ -26,6 +25,7 @@ import {
 } from "@/ikon/utils/api/accountService";
 
 import { toast } from "sonner";
+
 const accountNameWiseIdMap = {
   QWECVBNIOP: "0d13c21e-6c88-4c61-811f-ff9726960a73",
   "Javed 4 Foundation": "3205e15b-04dd-45e8-b39a-398b99e31c9b",
@@ -47,37 +47,50 @@ export default function InviteAccountForm({ isOpen, onClose }) {
   const [accountName, setAccountName] = useState("");
   const [softwareName, setSoftwareName] = useState("");
   const [softwareMap, setSoftwareMap] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const getInnitialTableData = async () => {
-      console.log("inside app diaplay page");
-      setIsLoading(true);
-      setSoftwareName("");
-      setAccountName("");
-      const accountId = await getActiveAccountId();
+    if (!isOpen) return;
 
+    const loadData = async () => {
+      setAccountName("");
+      setSoftwareName("");
+
+      const accountId = await getActiveAccountId();
       const res = await getAvailableSoftwaresForAccount(accountId);
-      if (res.status == "success") {
+
+      if (res.status === "success") {
         setSoftwareMap(res.text);
       }
-      console.log(res);
-      setIsLoading(false);
     };
-    getInnitialTableData();
+
+    loadData();
   }, [isOpen]);
 
   const inviteAccountForSoftwareWrapper = async () => {
-    const isAvailable = await checkAccountNameAvailibility(accountName);
-    console.log(isAvailable);
-    if (isAvailable.status == "success") {
-      toast.error("The account name does not exist");
-      return;
+    if (!accountName.trim()) {
+      return toast.error("Account name is required");
     }
+    if (!softwareName) {
+      return toast.error("Please select a software");
+    }
+
+    const isAvailable = await checkAccountNameAvailibility(accountName);
+
+    if (isAvailable.status === "success") {
+      return toast.error("The account name does not exist");
+    }
+
     const accountId = accountNameWiseIdMap[accountName];
+
+    if (!accountId) {
+      return toast.error("Invalid account name");
+    }
+
     const res = await inviteAccountForSoftware(accountId, softwareName);
-    if (res.status == "success") {
+
+    if (res.status === "success") {
       toast.success("Invitation Request Sent");
+      onClose();
     } else {
       toast.error("There was an error in sending request");
     }
@@ -85,54 +98,61 @@ export default function InviteAccountForm({ isOpen, onClose }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent
-        className="max-w-sm"
-        onInteractOutside={(event) => {
-          event.preventDefault();
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle>Invite Account</DialogTitle>
-        </DialogHeader>
-        <form>
-          <div className="mt-3 gap-2 grid">
-            <Label>Account Name</Label>
-            <Input
-              type="text"
-              placeholder="Enter Account Name"
-              value={accountName}
-              onChange={(e) => setAccountName(e.target.value)}
-              required
-            />
-          </div>
-          <div className="mt-3 gap-2">
-            <Select
-              value={softwareName}
-              onValueChange={(value) => setSoftwareName(value)}
-            >
-              <SelectTrigger className="selectTag w-full">
-                <SelectValue placeholder="Please Select a Software" />
-              </SelectTrigger>
-              <SelectContent>
-                {/* <SelectItem value="default">Select Dataset</SelectItem> */}
-                {softwareMap.map((software) => (
-                  <SelectItem
-                    key={software.softwareId}
-                    value={software.softwareId}
-                  >
-                    {software.softwareName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </form>
-        <DialogFooter>
-          <IconTextButton variant={"default"} onClick={inviteAccountForSoftwareWrapper}>
-            Invite <UserPlus></UserPlus>
-          </IconTextButton>
-        </DialogFooter>
-      </DialogContent>
+<DialogContent
+  className="max-w-sm bg-background"
+  onInteractOutside={(event) => event.preventDefault()}
+>
+  {/* Header should be centered */}
+  <DialogHeader className="text-center pt-2">
+    <DialogTitle className="text-center">Invite Account</DialogTitle>
+  </DialogHeader>
+
+  {/* Body spacing same as your `description` block */}
+  <div className="w-full px-4 pt-2 space-y-6">
+
+    {/* Account Name Field */}
+    <span className="block w-full space-y-2">
+      <Label className="block">Enter Account Name</Label>
+      <Input
+        type="text"
+        placeholder="Enter Account Name"
+        value={accountName}
+        onChange={(e) => setAccountName(e.target.value)}
+        className="block w-full mt-3"
+      />
+    </span>
+
+    {/* Software Select */}
+    <span className="block w-full space-y-2">
+      <Label className="block ">Select Software</Label>
+
+      <Select value={softwareName} onValueChange={setSoftwareName}>
+        <SelectTrigger className="block w-full mt-3  [&>svg]:hidden">
+          <SelectValue placeholder="Please Select a Software" />
+        </SelectTrigger>
+
+        <SelectContent>
+          {softwareMap.map((software) => (
+            <SelectItem key={software.softwareId} value={software.softwareId}>
+              {software.softwareName}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </span>
+
+  </div>
+
+  {/* Button spacing FIXED to match your openDialog modals */}
+  <DialogFooter className="pt-4 flex justify-center pb-2 px-4">
+    <IconTextButton onClick={inviteAccountForSoftwareWrapper}>
+      Invite <UserPlus />
+    </IconTextButton>
+  </DialogFooter>
+
+</DialogContent>
+
+
     </Dialog>
   );
 }

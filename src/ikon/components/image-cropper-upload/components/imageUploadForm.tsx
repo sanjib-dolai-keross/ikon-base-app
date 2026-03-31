@@ -14,10 +14,9 @@ import {
   RotateCcw,
   Upload,
 } from "lucide-react";
-import { Label } from "@/shadcn/ui/label";
-import { Input } from "@/shadcn/ui/input";
-import { Button } from "@/shadcn/ui/button";
+
 import CropperImg from "@/ikon/components/image-cropper-upload/components/cropperImg";
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Label } from "ikoncomponents";
 
 type ActiveState = "first" | "second" | "third";
 
@@ -166,13 +165,44 @@ const ImageForm: React.FC<ImageFormProps> = ({
   useEffect(() => {
     setActiveImagePath();
   }, [croppedImage]);
+  const PreviewBlock = ({
+  image,
+  w,
+  h,
+}: {
+  image: string | null;
+  w: string;
+  h: string;
+}) => (
+  <div className={`relative w-${w} h-[${h}] bg-slate-400`}>
+    {image && (
+      <Image
+        src={image}
+        alt="Preview"
+        fill
+        className="object-cover"
+      />
+    )}
+  </div>
+);
 
-  return (
-    <>
-      <div className="flex flex-row gap-2 mb-2">
-        <div className="flex-1">
-          <div className="flex flex-row">
-            <div>
+
+return (
+  <>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-w-6xl w-full max-h-[90vh] flex flex-col bg-background space-y-4">
+
+        {/* HEADER */}
+        <DialogHeader className="pt-1">
+          <DialogTitle>Upload Image</DialogTitle>
+        </DialogHeader>
+
+        {/* BODY */}
+        <div className="flex-1 overflow-y-auto px-4 space-y-4">
+
+          {/* IMAGE NAME + DESCRIPTION */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1">
               <Label htmlFor="imageName">Image Name</Label>
               <Input
                 id="imageName"
@@ -181,245 +211,116 @@ const ImageForm: React.FC<ImageFormProps> = ({
                 onChange={handleFileNameChange}
               />
             </div>
-            <div>
-              <Button
-                variant="outline"
-                onClick={() => document.getElementById("inputImage1")?.click()}
-              >
-                Upload
-              </Button>
-              <Input
-                id="inputImage1"
-                type="file"
-                accept="image/png, image/jpeg"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file && file.type.startsWith("image/")) {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                      setImageSrc(reader.result as string);
-                      setFileName((prevFileName) => prevFileName || file.name);
-                    };
-                    reader.readAsDataURL(file);
-                  }
-                }}
-              />
+
+            <div className="space-y-1">
+              <Label htmlFor="imageDesc">Image Description</Label>
+              <Input id="imageDesc" placeholder="Describe your image" />
             </div>
           </div>
-        </div>
-        <div className="flex-1">
-          <Label htmlFor="imageDesc">Image Description</Label>
-          <Input id="imageDesc" placeholder="Describe your image" />
-        </div>
-      </div>
 
-      <div className="flex flex-row gap-2">
-        <div
-          className="w-3/5 flex justify-center items-center border-2 border-dashed border-gray-400 bg-gray-100"
-          style={{ height: "70vh" }}
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-        >
-          {imageSrc ? (
-            <div className="h-full w-full">
-              <CropperImg
-                imageSrc={imageSrc}
-                onCroppedImage={handleCroppedImage}
-                aspectRatio={aspectRatio}
-                rotationAngle={rotationAngle}
-                zoomLevel={scale}
-                moveDirection={moveDirection}
-              />
-            </div>
-          ) : (
-            <div className="text-center">
-              <Label htmlFor="inputImage">Drag and drop an image here</Label>
-              <div className="mt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => document.getElementById("inputImage")?.click()}
-                >
-                  Upload Image
-                </Button>
-                <Input
-                  id="inputImage"
-                  type="file"
-                  accept="image/png, image/jpeg"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file && file.type.startsWith("image/")) {
-                      const reader = new FileReader();
-                      reader.onloadend = () => {
-                        setImageSrc(reader.result as string);
-                        setFileName(
-                          (prevFileName) => prevFileName || file.name
-                        );
-                      };
-                      reader.readAsDataURL(file);
+          {/* CROPPER + PREVIEW */}
+          <div className="flex flex-col md:flex-row gap-4">
+
+            {/* CROPPER */}
+            <div
+              className="md:w-3/5 w-full flex justify-center items-center border-2 border-dashed border-gray-400 bg-gray-100"
+              style={{ height: "70vh" }}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+            >
+              {imageSrc ? (
+                <CropperImg
+                  imageSrc={imageSrc}
+                  onCroppedImage={handleCroppedImage}
+                  aspectRatio={aspectRatio}
+                  rotationAngle={rotationAngle}
+                  zoomLevel={scale}
+                  moveDirection={moveDirection}
+                />
+              ) : (
+                <div className="text-center space-y-3">
+                  <Label>Drag and drop an image here</Label>
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      document.getElementById("inputImage")?.click()
                     }
-                  }}
-                />
-              </div>
+                  >
+                    Upload Image
+                  </Button>
+                  <Input
+                    id="inputImage"
+                    type="file"
+                    accept="image/png, image/jpeg"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file && file.type.startsWith("image/")) {
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                          setImageSrc(reader.result as string);
+                          setFileName(
+                            (prev) => prev || file.name
+                          );
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        <div className="w-2/5">
-          {/* Show the live preview of the cropped image */}
-          <div className="flex flex-col gap-3">
-            <h3>Landscape</h3>
-            {activeState === "first" && croppedImage ? (
-              <div className="relative w-3/5 h-[100px] bg-slate-400">
-                <Image
-                  src={croppedImage || ""}
-                  alt="Cropped Preview1"
-                  layout="fill"
-                  // width={500}
-                  // height={500}
-                  objectFit="cover"
-                />
-              </div>
-            ) : prevImgState1 ? (
-              <div className="relative w-3/5 h-[100px] bg-slate-400">
-                <Image
-                  src={prevImgState1 || ""}
-                  alt="Previous Preview1"
-                  // className="object-cover h-full w-full"
-                  // width={500}
-                  // height={500}
-                  layout="fill"
-                  objectFit="cover"
-                />
-              </div>
-            ) : (
-              <div className="w-3/5 h-[100px] bg-slate-400"></div>
-            )}
 
-            <h3>Potrait</h3>
-            {activeState === "second" && croppedImage ? (
-              <div className="relative w-1/2 h-[250px] bg-slate-400">
-                <Image
-                  src={croppedImage || ""}
-                  alt="Cropped Preview2"
-                  // className="object-cover h-full w-full"
-                  // width={500}
-                  // height={500}
-                  layout="fill"
-                  objectFit="cover"
-                />
-              </div>
-            ) : prevImgState2 ? (
-              <div className="relative w-1/2 h-[250px] bg-slate-400">
-                <Image
-                  src={prevImgState2 || ""}
-                  alt="Previous Preview2"
-                  // className="object-cover h-full w-full"
-                  // width={500}
-                  // height={500}
-                  layout="fill"
-                  objectFit="cover"
-                />
-              </div>
-            ) : (
-              <div className="w-1/2 h-[250px] bg-slate-400"> </div>
-            )}
+            {/* PREVIEWS */}
+            <div className="md:w-2/5 w-full space-y-4">
+              <h3 className="font-medium">Landscape</h3>
+              <PreviewBlock image={activeState === "first" ? croppedImage : prevImgState1} w="3/5" h="100px" />
 
-            <h3>Icon</h3>
-            {activeState === "third" && croppedImage ? (
-              <div className="relative w-1/3 h-[100px] bg-slate-400">
-                <Image
-                  src={croppedImage || ""}
-                  alt="Cropped Preview3"
-                  // className="object-cover h-full w-full"
-                  // width={500}
-                  // height={500}
-                  layout="fill"
-                  objectFit="cover"
-                />
-              </div>
-            ) : prevImgState3 ? (
-              <div className="relative w-1/3 h-[100px] bg-slate-400">
-                <Image
-                  src={prevImgState3 || ""}
-                  alt="Previous Preview3"
-                  // className="object-cover h-full w-full"
-                  // width={500}
-                  // height={500}
-                  layout="fill"
-                  objectFit="cover"
-                />
-              </div>
-            ) : (
-              <div className="w-1/3 h-[100px] bg-slate-400"> </div>
-            )}
-          </div>
-        </div>
-      </div>
+              <h3 className="font-medium">Portrait</h3>
+              <PreviewBlock image={activeState === "second" ? croppedImage : prevImgState2} w="1/2" h="250px" />
 
-      <div className="flex flex-row gap-1">
-        <div className="w-3/5 flex flex-row justify-between">
-          <div>
-            <Button
-              variant="outline"
-              onClick={() => handleAspectRatioChange(4 / 3, "first")}
-            >
-              <ImageIcon />
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => handleAspectRatioChange(3 / 4, "second")}
-            >
-              <FileImage />
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => handleAspectRatioChange(1 / 1, "third")}
-            >
-              <Square />
-            </Button>
+              <h3 className="font-medium">Icon</h3>
+              <PreviewBlock image={activeState === "third" ? croppedImage : prevImgState3} w="1/3" h="100px" />
+            </div>
+
           </div>
 
-          <div>
-            <Button onClick={() => rotateImage(90)} variant="outline">
-              {<RotateCw />}
-            </Button>
+          {/* TOOLS */}
+          <div className="flex flex-wrap justify-between gap-2">
+            <div className="flex gap-1">
+              <Button variant="outline" onClick={() => handleAspectRatioChange(4 / 3, "first")}><ImageIcon /></Button>
+              <Button variant="outline" onClick={() => handleAspectRatioChange(3 / 4, "second")}><FileImage /></Button>
+              <Button variant="outline" onClick={() => handleAspectRatioChange(1, "third")}><Square /></Button>
+            </div>
 
-            <Button onClick={() => rotateImage(-90)} variant="outline">
-              {<RotateCcw />}
-            </Button>
-          </div>
+            <div className="flex gap-1">
+              <Button variant="outline" onClick={() => rotateImage(90)}><RotateCw /></Button>
+              <Button variant="outline" onClick={() => rotateImage(-90)}><RotateCcw /></Button>
+            </div>
 
-          <div>
-            <Button onClick={() => zoomIn()} variant="outline">
-              {<ZoomIn />}
-            </Button>
-            <Button onClick={() => zoomOut()} variant="outline">
-              {<ZoomOut />}
-            </Button>
-          </div>
-          <div>
-            <Button onClick={handleMoveUp} variant="outline">
-              {<ArrowUp />}
-            </Button>
-            <Button onClick={handleMoveDown} variant="outline">
-              {<ArrowDown />}
-            </Button>
-            <Button onClick={handleMoveLeft} variant="outline">
-              {<ArrowLeft />}
-            </Button>
-            <Button onClick={handleMoveRight} variant="outline">
-              {<ArrowRight />}
-            </Button>
+            <div className="flex gap-1">
+              <Button variant="outline" onClick={zoomIn}><ZoomIn /></Button>
+              <Button variant="outline" onClick={zoomOut}><ZoomOut /></Button>
+            </div>
+
+            <div className="flex gap-1">
+              <Button variant="outline" onClick={handleMoveUp}><ArrowUp /></Button>
+              <Button variant="outline" onClick={handleMoveDown}><ArrowDown /></Button>
+              <Button variant="outline" onClick={handleMoveLeft}><ArrowLeft /></Button>
+              <Button variant="outline" onClick={handleMoveRight}><ArrowRight /></Button>
+            </div>
           </div>
         </div>
 
-        <div className="w-2/5 flex flex-row-reverse">
+        {/* FOOTER */}
+        <DialogFooter className="border-t pt-4 px-4">
           <Button onClick={handleImageSubmit}>Save</Button>
-        </div>
-      </div>
-    </>
-  );
-};
+        </DialogFooter>
+
+      </DialogContent>
+    </Dialog>
+  </>
+);
+
 
 export default memo(ImageForm);

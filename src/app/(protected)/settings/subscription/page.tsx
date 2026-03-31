@@ -1,5 +1,6 @@
 'use client'
 
+import { DataTableCustomised } from '@/ikon/components/data-table-customised';
 import { getActiveAccountId } from '@/ikon/utils/actions/account';
 import { revalidateData } from '@/ikon/utils/actions/common/revalidate';
 import { approvalFromClientAdminForSubscription, approvalFromPlatformOwner, getAllPendingRequestsForClientAdmin, getAllPendingRequestsForPlatformOwner, rejectRequestByClientAdmin, rejectRequestByPlatformOwner } from '@/ikon/utils/api/softwareRequest';
@@ -199,7 +200,7 @@ export default function Subscription() {
         pageSizeArray: [10, 20, 30, 40, 50, 100],
         searching: true,
         filtering: true,
-        grouping: true,
+        grouping: false,
         actionMenu: {
             items: [
                 {
@@ -253,13 +254,12 @@ export default function Subscription() {
     };
 
     return (
-        <div className='py-4 space-y-4 w-full '>
+<div className="py-4 space-y-4 w-full h-[calc(100vh-100px)] flex flex-col">
             <h1>Manage your app subscriptions here</h1>
-            <div className='h-2'></div>
             {isLoading ? (
                 <LoadingSpinner />
             ) : (
-                <DataTable
+                <DataTableCustomised
                     columns={columns}
                     data={requestData}
                     extraParams={extraParams}

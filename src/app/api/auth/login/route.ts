@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     await clearAllCookieSession();
 
     const body = await req.json();
-    console.log("Request body:", body);
+    // console.log("Request body:", body);
 
     if (!body.userName || !body.password) {
       return NextResponse.json(
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       userlogin: body.userName,
       credentialType: "PASSWORD",
     };
-    console.log(loginDetails);
+    // console.log(loginDetails);
     const resultV2 = await loginV2(loginDetails);
     console.log(resultV2);
     if (resultV2?.status == "success") {

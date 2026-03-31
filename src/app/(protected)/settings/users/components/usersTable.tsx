@@ -9,6 +9,8 @@ import { DataTable, DTColumnsProps, DTExtraParamsProps, ToggleGroup, ToggleGroup
 import { CreateNewUserButton } from "./createNewUsersButton";
 import UsersFormRoleModal from "./usersFormRoleModal";
 import UserViewUsageFormModal from "./userViewUsageFormModal";
+import { DataTableCustomised } from "@/ikon/components/data-table-customised";
+import { getUserById } from "@/ikon/utils/api/userServices";
 
 
 export default function UsersTable({
@@ -155,10 +157,22 @@ export default function UsersTable({
           ? [
             {
               label: "Edit Users",
-              onClick: (rowData: Record<string, string>) => {
-                setEditUserDetails(rowData);
-                setOpenExistingUsersForm(true);
-              },
+              onClick: async (rowData) => {
+  try {
+    setUserDetailsLoading(true);
+console.log("rowData.userId", rowData.userId);
+    const fullUserDetails = await getUserById(rowData.userId);
+
+    setEditUserDetails(fullUserDetails);
+    setOpenExistingUsersForm(true);
+  } catch (error) {
+    console.error(error);
+    toast.error("Failed to load user details");
+  } finally {
+    setUserDetailsLoading(false);
+  }
+},
+
             },
           ]
           : []),
@@ -283,7 +297,7 @@ export default function UsersTable({
           userDetails={editUserDetails}
         />
       )}
-      <DataTable
+      <DataTableCustomised
         columns={UsersColumns}
         data={rowsToDisplay}
         extraParams={extraParams}

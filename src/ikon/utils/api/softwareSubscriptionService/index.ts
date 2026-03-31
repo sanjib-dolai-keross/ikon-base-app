@@ -36,8 +36,8 @@ export const getSubscribedSoftwaresForAllClients = async (
 export const getAllSubscribedSoftwaresForClient = async (accountId: string) => {
   console.log("inside getSubscribedSoftwaresForClient");
 
-  let url = `${software_subscription_service_url}/account`;
-
+  let url = `${process.env.IKON_API_BASE_URL}/platform/software-subscription/account`
+console.log("url+++++++++++++++++++:", url);
   try {
     const response = await apiRequest({
       method: "GET",
@@ -46,6 +46,7 @@ export const getAllSubscribedSoftwaresForClient = async (accountId: string) => {
     });
 
     console.log("after getAllSubscribedSoftwaresForClient api call ");
+    console.log(response);
 
     if (response?.status == "failure") {
       throw new Error(response.message);

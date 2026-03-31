@@ -15,7 +15,7 @@ export const ProfileFormSchema = z
     USER_PASSWORD: z.string().trim().optional(),
     confirmPassword: z.string().trim().optional(),
     about_me: z.string().trim().optional(),
-    // designation: z.string().trim().optional(),
+     designation: z.string().trim().optional(),
     dob: z.date({
       required_error: "A date of birth is required.",
     }),
